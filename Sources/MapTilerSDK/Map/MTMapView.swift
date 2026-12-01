@@ -399,6 +399,193 @@ extension MTMapView {
         }
     }
 
+    /// Returns an array of GeoJSON Feature objects representing visible features at a given point.
+    ///
+    /// - Parameters:
+    ///   - point: The point at which to query for features.
+    ///   - layers: Optional list of layer IDs to filter the query.
+    ///   - filter: Optional filter to apply to the query (MapLibre filter expression as JSON string).
+    ///   - completion: A completion block with the JSON string representing the array of features, or an error.
+    public func queryRenderedFeatures(
+        at point: CGPoint,
+        layers: [String]? = nil,
+        filter: String? = nil,
+        completion: @escaping (Result<String?, MTError>) -> Void
+    ) {
+        Task {
+            do {
+                let result = try await queryRenderedFeatures(at: point, layers: layers, filter: filter)
+                completion(.success(result))
+            } catch {
+                if let error = error as? MTError {
+                    completion(.failure(error))
+                } else {
+                    completion(.failure(MTError.bridgeNotLoaded))
+                }
+            }
+        }
+    }
+
+    /// Returns an array of GeoJSON Feature objects representing visible features in a given bounding box.
+    ///
+    /// - Parameters:
+    ///   - rect: The bounding box at which to query for features.
+    ///   - layers: Optional list of layer IDs to filter the query.
+    ///   - filter: Optional filter to apply to the query (MapLibre filter expression).
+    /// - Returns: A JSON string representing the array of features.
+    public func queryRenderedFeatures(
+        in rect: CGRect,
+        layers: [String]? = nil,
+        filter: String? = nil
+    ) async throws -> String? {
+        guard let webViewExecutor = webViewExecutor else {
+            throw MTError.bridgeNotLoaded
+        }
+
+        let returnTypeValue = try await webViewExecutor.execute(
+            QueryRenderedFeaturesInRect(rect: rect, layers: layers, filter: filter)
+        )
+
+        switch returnTypeValue {
+        case .string(let value):
+            return value
+        default:
+            return nil
+        }
+    }
+
+    /// Returns an array of GeoJSON Feature objects representing visible features in a given bounding box.
+    ///
+    /// - Parameters:
+    ///   - rect: The bounding box at which to query for features.
+    ///   - layers: Optional list of layer IDs to filter the query.
+    ///   - filter: Optional filter to apply to the query (MapLibre filter expression).
+    ///   - completion: A completion block with the JSON string representing the array of features, or an error.
+    public func queryRenderedFeatures(
+        in rect: CGRect,
+        layers: [String]? = nil,
+        filter: String? = nil,
+        completion: @escaping (Result<String?, MTError>) -> Void
+    ) {
+        Task {
+            do {
+                let result = try await queryRenderedFeatures(in: rect, layers: layers, filter: filter)
+                completion(.success(result))
+            } catch {
+                if let error = error as? MTError {
+                    completion(.failure(error))
+                } else {
+                    completion(.failure(MTError.bridgeNotLoaded))
+                }
+            }
+        }
+    }
+
+    /// Returns an array of GeoJSON Feature objects representing features in a given source.
+    ///
+    /// - Parameters:
+    ///   - sourceId: The ID of the source.
+    ///   - sourceLayer: The name of the source layer.
+    ///   - filter: Optional filter to apply to the query (MapLibre filter expression).
+    /// - Returns: A JSON string representing the array of features.
+    public func querySourceFeatures(
+        sourceId: String,
+        sourceLayer: String? = nil,
+        filter: String? = nil
+    ) async throws -> String? {
+        guard let webViewExecutor = webViewExecutor else {
+            throw MTError.bridgeNotLoaded
+        }
+
+        let returnTypeValue = try await webViewExecutor.execute(
+            QuerySourceFeatures(sourceId: sourceId, sourceLayer: sourceLayer, filter: filter)
+        )
+
+        switch returnTypeValue {
+        case .string(let value):
+            return value
+        default:
+            return nil
+        }
+    }
+
+    /// Returns an array of GeoJSON Feature objects representing features in a given source.
+    ///
+    /// - Parameters:
+    ///   - sourceId: The ID of the source.
+    ///   - sourceLayer: The name of the source layer.
+    ///   - filter: Optional filter to apply to the query (MapLibre filter expression).
+    ///   - completion: A completion block with the JSON string representing the array of features, or an error.
+    public func querySourceFeatures(
+        sourceId: String,
+        sourceLayer: String? = nil,
+        filter: String? = nil,
+        completion: @escaping (Result<String?, MTError>) -> Void
+    ) {
+        Task {
+            do {
+                let result = try await querySourceFeatures(
+                    sourceId: sourceId,
+                    sourceLayer: sourceLayer,
+                    filter: filter
+                )
+                completion(.success(result))
+            } catch {
+                if let error = error as? MTError {
+                    completion(.failure(error))
+                } else {
+                    completion(.failure(MTError.bridgeNotLoaded))
+                }
+            }
+        }
+    }
+
+    /// Queries the terrain elevation at a given coordinate.
+    ///
+    /// - Parameter coordinates: The coordinates for which to retrieve the elevation.
+    /// - Returns: The terrain elevation in meters, or nil if no elevation data is available at the given location.
+    public func queryTerrainElevation(
+        coordinates: CLLocationCoordinate2D
+    ) async throws -> Double? {
+        guard let webViewExecutor = webViewExecutor else {
+            throw MTError.bridgeNotLoaded
+        }
+
+        let returnTypeValue = try await webViewExecutor.execute(
+            QueryTerrainElevation(coordinates: coordinates)
+        )
+
+        switch returnTypeValue {
+        case .double(let value):
+            return value
+        default:
+            return nil
+        }
+    }
+
+    /// Queries the terrain elevation at a given coordinate.
+    ///
+    /// - Parameters:
+    ///   - coordinates: The coordinates for which to retrieve the elevation.
+    ///   - completion: A completion block with the terrain elevation in meters, or nil if no data is available.
+    public func queryTerrainElevation(
+        coordinates: CLLocationCoordinate2D,
+        completion: @escaping (Result<Double?, MTError>) -> Void
+    ) {
+        Task {
+            do {
+                let result = try await queryTerrainElevation(coordinates: coordinates)
+                completion(.success(result))
+            } catch {
+                if let error = error as? MTError {
+                    completion(.failure(error))
+                } else {
+                    completion(.failure(MTError.bridgeNotLoaded))
+                }
+            }
+        }
+    }
+
     private func showErrorOverlay(message: String) {
         guard self.viewWithTag(9999) == nil else { return }
 

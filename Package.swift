@@ -11,7 +11,10 @@ let package = Package(
     products: [
         .library(
             name: "MapTilerSDK",
-            targets: ["MapTilerSDK"])
+            targets: ["MapTilerSDK"]),
+        .library(
+            name: "MapTilerSDKLocation",
+            targets: ["MapTilerSDKLocation"])
     ],
     targets: [
         .target(
@@ -20,6 +23,11 @@ let package = Package(
             resources: [
                 .process("Resources")
             ]
+        ),
+        .target(
+            name: "MapTilerSDKLocation",
+            dependencies: ["MapTilerSDK"],
+            path: "Sources/MapTilerSDKLocation"
         ),
         .testTarget(
             name: "MapTilerSDKTests",

@@ -57,11 +57,10 @@ open class MTMapView: UIView, Sendable {
     /// Proxy style object of the map.
     public private(set) var style: MTStyle?
 
-    public private(set) var locationManager: MTLocationManager? {
-        didSet {
-            locationManager?.delegate = self
-        }
-    }
+    /// Storage for the location manager owned by the MapTilerSDKLocation module.
+    ///
+    /// Typed as AnyObject so the core module has no reference to CLLocationManager APIs.
+    package var locationManagerStorage: AnyObject?
 
     private var referenceStyleProxy: MTMapReferenceStyle = .streets
     private var styleVariantProxy: MTMapStyleVariant?
@@ -155,18 +154,6 @@ open class MTMapView: UIView, Sendable {
         eventProcessor = nil
 
         gestureService = nil
-    }
-
-    /// Initializes location tracking manager.
-    ///
-    /// In order to track user location you have to initialize the MLLocationManager,
-    /// add necessary Privacy Location messages to Info.plist, subscribe to MTLocationManagerDelegate
-    /// and start location updates and/or request location once via the locationManager property on MTMapView.
-    /// - Parameters:
-    ///    - manager: Optional external CLLocationManager to use.
-    ///    - accuracy: Optional desired accuracy to use.
-    public func initLocationTracking(using manager: CLLocationManager? = nil, accuracy: CLLocationAccuracy? = nil) {
-        locationManager = MTLocationManager(using: manager, accuracy: accuracy)
     }
 
     private func commonInit() {
@@ -1149,16 +1136,6 @@ extension MTMapView {
             MTLogger.log("Failed to decode bounds from string: \(string).", type: .error)
             return nil
         }
-    }
-}
-
-extension MTMapView: MTLocationManagerDelegate {
-    public func didUpdateLocation(_ location: CLLocation) {
-        delegate?.mapView(self, didUpdateLocation: location)
-    }
-
-    public func didFailWithError(_ error: Error) {
-        MTLogger.log("MTLocationManager didFailWithError \(error)", type: .error)
     }
 }
 

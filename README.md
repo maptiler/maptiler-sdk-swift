@@ -43,6 +43,21 @@ MapTiler Swift SDK is a Swift Package and can be added as dependency through **S
 
 For latest version visit https://github.com/maptiler/maptiler-sdk-swift/releases.
 
+### Location tracking (optional)
+
+Location tracking is shipped as a separate `MapTilerSDKLocation` product, so apps that only display maps don't link `CLLocationManager` and don't need location usage descriptions.
+
+If you need it, add the `MapTilerSDKLocation` product to your target and import it in your code:
+
+```swift
+import MapTilerSDKLocation
+
+mapView.initLocationTracking()
+mapView.locationManager?.startLocationUpdates()
+```
+
+Remember to add `NSLocationWhenInUseUsageDescription` to your app's Info.plist.
+
 <br>
 
 ## 🚀 Basic Usage

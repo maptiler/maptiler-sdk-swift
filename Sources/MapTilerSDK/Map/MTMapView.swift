@@ -136,6 +136,8 @@ open class MTMapView: UIView, Sendable {
     ///
     /// Call this when the map view is being permanently removed from the view hierarchy
     public func destroy() {
+        runCommand(RemoveMap())
+
         self.delegate = nil
         self.didInitialize = nil
         self.contentDelegates.removeAll()

@@ -65,6 +65,7 @@ class MainViewController: UIViewController {
     private var layerViewIsVisible = false
     private var isTrackingLocation = false
     private var shouldCenterOnLocation = false
+    private var userLocationMarker: MTMarker?
     private let buildingDimmer = BuildingDimmer()
 
     var contoursLayer: MTLineLayer!
@@ -136,48 +137,6 @@ class MainViewController: UIViewController {
             legendButton.centerYAnchor.constraint(equalTo: layersButton.centerYAnchor),
             legendButton.heightAnchor.constraint(equalTo: layersButton.heightAnchor)
         ])
-    }
-
-    private func setUpLocationButton() {
-        var configuration = UIButton.Configuration.filled()
-        configuration.image = UIImage(systemName: "location")
-        configuration.baseForegroundColor = UIColor(white: 0.33, alpha: 1)
-        configuration.baseBackgroundColor = .white
-        configuration.cornerStyle = .capsule
-
-        let locationButton = UIButton(configuration: configuration)
-        locationButton.addAction(UIAction { [weak self, weak locationButton] _ in
-            self?.toggleLocationTracking()
-            locationButton?.configuration?.image = UIImage(
-                systemName: self?.isTrackingLocation == true ? "location.fill" : "location"
-            )
-        }, for: .primaryActionTriggered)
-        locationButton.accessibilityLabel = "My Location"
-        locationButton.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(locationButton)
-
-        NSLayoutConstraint.activate([
-            locationButton.topAnchor.constraint(equalTo: mapZoomControlView.bottomAnchor, constant: 12),
-            locationButton.centerXAnchor.constraint(equalTo: mapZoomControlView.centerXAnchor),
-            locationButton.widthAnchor.constraint(equalToConstant: 44),
-            locationButton.heightAnchor.constraint(equalToConstant: 44)
-        ])
-    }
-
-    /// Starts or stops location tracking, centering the map on the first update after starting.
-    private func toggleLocationTracking() {
-        if mapView.locationManager == nil {
-            mapView.initLocationTracking()
-        }
-
-        isTrackingLocation.toggle()
-
-        if isTrackingLocation {
-            shouldCenterOnLocation = true
-            mapView.locationManager?.startLocationUpdates()
-        } else {
-            mapView.locationManager?.stopLocationUpdates()
-        }
     }
 
     /// Presents the legend as a half height sheet
@@ -297,6 +256,76 @@ class MainViewController: UIViewController {
     }
 }
 
+extension MainViewController {
+    private func setUpLocationButton() {
+        var configuration = UIButton.Configuration.filled()
+        configuration.image = UIImage(systemName: "location")
+        configuration.baseForegroundColor = UIColor(white: 0.33, alpha: 1)
+        configuration.baseBackgroundColor = .white
+        configuration.cornerStyle = .capsule
+
+        let locationButton = UIButton(configuration: configuration)
+        locationButton.addAction(UIAction { [weak self, weak locationButton] _ in
+            self?.toggleLocationTracking()
+            locationButton?.configuration?.image = UIImage(
+                systemName: self?.isTrackingLocation == true ? "location.fill" : "location"
+            )
+        }, for: .primaryActionTriggered)
+        locationButton.accessibilityLabel = "My Location"
+        locationButton.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(locationButton)
+
+        NSLayoutConstraint.activate([
+            locationButton.topAnchor.constraint(equalTo: mapZoomControlView.bottomAnchor, constant: 12),
+            locationButton.centerXAnchor.constraint(equalTo: mapZoomControlView.centerXAnchor),
+            locationButton.widthAnchor.constraint(equalToConstant: 44),
+            locationButton.heightAnchor.constraint(equalToConstant: 44)
+        ])
+    }
+
+    /// Starts or stops location tracking, centering the map on the first update after starting.
+    /// The user location marker is removed when tracking stops.
+    private func toggleLocationTracking() {
+        if mapView.locationManager == nil {
+            mapView.initLocationTracking()
+        }
+
+        isTrackingLocation.toggle()
+
+        if isTrackingLocation {
+            shouldCenterOnLocation = true
+            mapView.locationManager?.startLocationUpdates()
+        } else {
+            mapView.locationManager?.stopLocationUpdates()
+            removeUserLocationMarker()
+        }
+    }
+
+    /// Adds the user location marker on the first update and moves it on subsequent ones.
+    private func updateUserLocationMarker(to coordinates: CLLocationCoordinate2D) {
+        Task {
+            if let userLocationMarker {
+                await userLocationMarker.setCoordinates(coordinates, in: mapView)
+            } else {
+                let marker = MTMarker(coordinates: coordinates, color: .blue)
+                userLocationMarker = marker
+                await mapView.addMarker(marker)
+            }
+        }
+    }
+
+    private func removeUserLocationMarker() {
+        guard let marker = userLocationMarker else {
+            return
+        }
+
+        userLocationMarker = nil
+        Task {
+            await mapView.removeMarker(marker)
+        }
+    }
+}
+
 extension MainViewController: MapControlViewDelegate {
     func mapControlViewDidTapFlyTo(_ mapControlView: MapControlView) {
         Task {
@@ -388,9 +417,13 @@ extension MainViewController: MTMapViewDelegate {
     func mapView(_ mapView: MTMapView, didUpdateLocation location: CLLocation) {
         print("Device Coordinates: \(location.coordinate.latitude) - \(location.coordinate.longitude)")
 
+        updateUserLocationMarker(to: location.coordinate)
+
         if shouldCenterOnLocation {
             shouldCenterOnLocation = false
-            jumpTo(location.coordinate)
+            Task {
+                await mapView.easeTo(location.coordinate, options: nil, animationOptions: nil)
+            }
         }
     }
 }

@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		179A54582E992AC100581663 /* MapTilerSDK in Frameworks */ = {isa = PBXBuildFile; productRef = 179A54572E992AC100581663 /* MapTilerSDK */; };
 		17DE4A852D7EF1B500EF2187 /* MapTilerSDK in Frameworks */ = {isa = PBXBuildFile; productRef = 17DE4A842D7EF1B500EF2187 /* MapTilerSDK */; };
+		17A1C0DF2F25000100A1B2C3 /* MapTilerSDKLocation in Frameworks */ = {isa = PBXBuildFile; productRef = 17A1C0DE2F25000100A1B2C3 /* MapTilerSDKLocation */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -43,6 +44,7 @@
 			files = (
 				17DE4A852D7EF1B500EF2187 /* MapTilerSDK in Frameworks */,
 				179A54582E992AC100581663 /* MapTilerSDK in Frameworks */,
+				17A1C0DF2F25000100A1B2C3 /* MapTilerSDKLocation in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -87,6 +89,7 @@
 			packageProductDependencies = (
 				17DE4A842D7EF1B500EF2187 /* MapTilerSDK */,
 				179A54572E992AC100581663 /* MapTilerSDK */,
+				17A1C0DE2F25000100A1B2C3 /* MapTilerSDKLocation */,
 			);
 			productName = MapTilerMobileDemo;
 			productReference = 17ED4E912D50BE5C009F3E89 /* MapTilerMobileDemo.app */;
@@ -369,6 +372,11 @@
 		17DE4A842D7EF1B500EF2187 /* MapTilerSDK */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = MapTilerSDK;
+		};
+		17A1C0DE2F25000100A1B2C3 /* MapTilerSDKLocation */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 179A54562E992AC100581663 /* XCLocalSwiftPackageReference "../../maptiler-sdk-swift" */;
+			productName = MapTilerSDKLocation;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

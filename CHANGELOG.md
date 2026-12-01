@@ -1,6 +1,11 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [3.0.0](https://github.com/maptiler/maptiler-sdk-swift/releases/tag/3.0.0)
+Released on 2026-12-01.
+### Added
+- Location tracking API is now a separate product within the package.
+
 ## [2.5.0](https://github.com/maptiler/maptiler-sdk-swift/releases/tag/2.5.0)
 Released on 2026-11-23.
 ### Added

@@ -201,7 +201,8 @@ jobs:
               "run_shell_command(tail)",
               "run_shell_command(swiftlint)",
               "run_shell_command(xcrun)",
-              "run_shell_command(xcodebuild)"
+              "run_shell_command(xcodebuild)",
+              "run_shell_command(./scripts/test.sh)"
             ]            }
         prompt: |-
           Implement ticket ${{ env.ISSUE_KEY }}: ${{ env.TITLE }}. ${{ env.DESC }}. Write the code changes to the disc.
@@ -209,7 +210,7 @@ jobs:
           Verify your changes:
           1. Run swiftlint.
           2. Run tests using this command (flaky tests handled):
-          xcrun xcodebuild test -sdk iphonesimulator -scheme MapTilerSDK -destination 'platform=iOS Simulator,name=iPhone 16' -retry-tests-on-failure -test-iterations 3
+          ./scripts/test.sh
     - name: Commit changes
       run: |
         git add -A

@@ -47,24 +47,16 @@ jobs:
           {
             set -u
             echo "Attempt 1: run tests on iPhone 16"
-            if xcrun xcodebuild test \
-              -sdk iphonesimulator \
-              -scheme MapTilerSDK \
-              -destination 'platform=iOS Simulator,name=iPhone 16' \
-              -retry-tests-on-failure -test-iterations 3; then
+            if ./scripts/test.sh "iPhone 16"; then
               exit 0
             fi
-            
+
             echo "First attempt failed; installing iOS runtime, then retrying on iPhone 17..."
             sudo xcodebuild -downloadPlatform iOS
             xcrun simctl list runtimes | grep iOS || true
-            
+
             echo "Attempt 2: run tests on iPhone 17"
-            xcrun xcodebuild test \
-              -sdk iphonesimulator \
-              -scheme MapTilerSDK \
-              -destination 'platform=iOS Simulator,name=iPhone 17' \
-              -retry-tests-on-failure -test-iterations 3
+            ./scripts/test.sh "iPhone 17"
           } 2>&1 | tee xcodebuild-test.log
 
       - name: Upload test log

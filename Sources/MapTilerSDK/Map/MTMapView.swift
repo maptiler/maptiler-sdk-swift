@@ -825,7 +825,7 @@ extension MTMapView {
     }
 
     package func runCommand(_ command: MTCommand, completion: ((Result<Void, MTError>) -> Void)? = nil) {
-        Task {
+        Task { [bridge] in
             do {
                 try await _ = bridge?.execute(command)
                 completion?(.success(()))
@@ -845,7 +845,7 @@ extension MTMapView {
         _ command: MTValueCommand,
         completion: ((Result<Double, MTError>) -> Void)? = nil
     ) {
-        Task {
+        Task { [bridge] in
             do {
                 guard let bridge = bridge else {
                     completion?(.failure(MTError.bridgeNotLoaded))
@@ -874,7 +874,7 @@ extension MTMapView {
         _ command: MTValueCommand,
         completion: ((Result<[Double], MTError>) -> Void)? = nil
     ) {
-        Task {
+        Task { [bridge] in
             do {
                 guard let bridge = bridge else {
                     completion?(.failure(MTError.bridgeNotLoaded))
@@ -904,7 +904,7 @@ extension MTMapView {
         _ command: MTValueCommand,
         completion: ((Result<String?, MTError>) -> Void)? = nil
     ) {
-        Task {
+        Task { [bridge] in
             do {
                 guard let bridge = bridge else {
                     completion?(.failure(MTError.bridgeNotLoaded))
@@ -935,7 +935,7 @@ extension MTMapView {
         _ command: MTValueCommand,
         completion: ((Result<String, MTError>) -> Void)? = nil
     ) {
-        Task {
+        Task { [bridge] in
             do {
                 guard let bridge = bridge else {
                     completion?(.failure(MTError.bridgeNotLoaded))
@@ -965,7 +965,7 @@ extension MTMapView {
         _ command: MTValueCommand,
         completion: ((Result<MTProjectionType, MTError>) -> Void)? = nil
     ) {
-        Task {
+        Task { [weak self, bridge] in
             do {
                 guard let bridge = bridge else {
                     completion?(.failure(MTError.bridgeNotLoaded))
@@ -974,7 +974,7 @@ extension MTMapView {
                 let value = try await bridge.execute(command)
 
                 if let projection = value.projectionValue {
-                    options?.setProjection(projection)
+                    if let self = self { self.options?.setProjection(projection) }
                     completion?(.success(projection))
                 } else {
                     MTLogger.log("\(command) returned invalid type.", type: .error)
@@ -996,7 +996,7 @@ extension MTMapView {
         _ command: MTValueCommand,
         completion: ((Result<Bool, MTError>) -> Void)? = nil
     ) {
-        Task {
+        Task { [bridge] in
             do {
                 guard let bridge = bridge else {
                     completion?(.failure(MTError.bridgeNotLoaded))
@@ -1025,7 +1025,7 @@ extension MTMapView {
         _ command: MTValueCommand,
         completion: ((Result<CLLocationCoordinate2D, MTError>) -> Void)? = nil
     ) {
-        Task {
+        Task { [bridge] in
             do {
                 guard let bridge = bridge else {
                     completion?(.failure(MTError.bridgeNotLoaded))
@@ -1070,7 +1070,7 @@ extension MTMapView {
         _ command: MTValueCommand,
         completion: ((Result<MTPoint, MTError>) -> Void)? = nil
     ) {
-        Task {
+        Task { [bridge] in
             do {
                 guard let bridge = bridge else {
                     completion?(.failure(MTError.bridgeNotLoaded))
@@ -1113,7 +1113,7 @@ extension MTMapView {
         _ command: MTValueCommand,
         completion: ((Result<MTBounds, MTError>) -> Void)? = nil
     ) {
-        Task {
+        Task { [weak self, bridge] in
             do {
                 guard let bridge = bridge else {
                     completion?(.failure(MTError.bridgeNotLoaded))
@@ -1121,7 +1121,7 @@ extension MTMapView {
                 }
                 let value = try await bridge.execute(command)
 
-                if case .string(let commandValue) = value, let bounds = decodeBounds(from: commandValue) {
+                if case .string(let commandValue) = value, let bounds = self?.decodeBounds(from: commandValue) {
                     completion?(.success(bounds))
                 } else {
                     MTLogger.log("\(command) returned invalid type.", type: .error)
@@ -1148,7 +1148,7 @@ extension MTMapView {
         _ command: MTValueCommand,
         completion: ((Result<MTBounds?, MTError>) -> Void)? = nil
     ) {
-        Task {
+        Task { [weak self, bridge] in
             do {
                 guard let bridge = bridge else {
                     completion?(.failure(MTError.bridgeNotLoaded))
@@ -1160,7 +1160,7 @@ extension MTMapView {
                 case .string(let commandValue):
                     if commandValue == "null" {
                         completion?(.success(nil))
-                    } else if let bounds = decodeBounds(from: commandValue) {
+                    } else if let bounds = self?.decodeBounds(from: commandValue) {
                         completion?(.success(bounds))
                     } else {
                         MTLogger.log("\(command) returned invalid type.", type: .error)
@@ -1199,7 +1199,7 @@ extension MTMapView {
         _ command: MTValueCommand,
         completion: ((Result<MTPaddingOptions, MTError>) -> Void)? = nil
     ) {
-        Task {
+        Task { [bridge] in
             do {
                 guard let bridge = bridge else {
                     completion?(.failure(MTError.bridgeNotLoaded))
@@ -1240,7 +1240,7 @@ extension MTMapView {
         _ command: MTValueCommand,
         completion: ((Result<MTCameraOptions, MTError>) -> Void)? = nil
     ) {
-        Task {
+        Task { [bridge] in
             do {
                 guard let bridge = bridge else {
                     completion?(.failure(MTError.bridgeNotLoaded))

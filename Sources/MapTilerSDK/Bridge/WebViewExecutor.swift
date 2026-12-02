@@ -45,6 +45,19 @@ package final class WebViewExecutor: MTCommandExecutable {
         return webView
     }
 
+    // Fire-and-forget evaluation for teardown paths (including deinit) that cannot await.
+    // The script is dispatched to the web content process immediately, so it runs
+    // before any navigation issued afterwards, e.g. by cleanUp().
+    func executeDetached(_ command: MTCommand) {
+        webView?.evaluateJavaScript(command.toJS()) { _, error in
+            guard let error = error as? WKError, error.code != .javaScriptResultTypeIsUnsupported else {
+                return
+            }
+
+            MTLogger.log("Detached execution failed for \(command): \(error)", type: .error)
+        }
+    }
+
     func cleanUp() {
         webViewManager?.cleanUp()
         webViewManager?.delegate = nil

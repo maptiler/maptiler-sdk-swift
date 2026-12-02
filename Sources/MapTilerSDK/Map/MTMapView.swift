@@ -136,7 +136,12 @@ open class MTMapView: UIView, Sendable {
     ///
     /// Call this when the map view is being permanently removed from the view hierarchy
     public func destroy() {
-        runCommand(RemoveMap())
+        // Must not go through runCommand: destroy() runs from deinit, and a Task capturing
+        // self would outlive the instance. The executor is also torn down below, so the
+        // command has to be dispatched synchronously before cleanUp().
+        if isInitialized {
+            webViewExecutor?.executeDetached(RemoveMap())
+        }
 
         self.delegate = nil
         self.didInitialize = nil

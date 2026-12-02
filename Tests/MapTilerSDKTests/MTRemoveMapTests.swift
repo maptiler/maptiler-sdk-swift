@@ -19,4 +19,29 @@ struct MTRemoveMapTests {
         #expect(command.toJS() == "map.remove();")
     }
 
+    // Regression: destroy() is called from deinit and used to spawn a Task capturing self,
+    // which crashed once the map view was deallocated.
+    @MainActor
+    @Test("destroy is idempotent and safe across deallocation")
+    func destroyIsSafeAcrossDeallocation() async throws {
+        weak var weakMapView: MTMapView?
+
+        do {
+            let mapView = MTMapView(frame: .zero)
+            weakMapView = mapView
+
+            mapView.destroy()
+            mapView.destroy()
+
+            #expect(mapView.bridge == nil)
+            #expect(mapView.eventProcessor == nil)
+        }
+
+        // Let any work scheduled during teardown run against the released instance.
+        await Task.yield()
+        try await Task.sleep(for: .milliseconds(100))
+
+        #expect(weakMapView == nil)
+    }
+
 }

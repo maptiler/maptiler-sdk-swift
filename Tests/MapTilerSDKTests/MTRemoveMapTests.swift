@@ -39,7 +39,7 @@ struct MTRemoveMapTests {
 
         // Let any work scheduled during teardown run against the released instance.
         await Task.yield()
-        try await Task.sleep(for: .milliseconds(100))
+        try await Task.sleep(nanoseconds: 100_000_000)
 
         #expect(weakMapView == nil)
     }

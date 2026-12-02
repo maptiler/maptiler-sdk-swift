@@ -37,6 +37,12 @@ struct MTRenderingTests {
         #expect(Redraw().toJS() == expectedRedrawJS)
     }
 
+    @Test func resizeCommand_shouldMatchJS() async throws {
+        let expectedResizeJS = "\(MTBridge.mapObject).resize();"
+
+        #expect(Resize().toJS() == expectedResizeJS)
+    }
+
     @Test func setShowTileBoundariesCommand_shouldMatchJS() async throws {
         let expectedJS = "\(MTBridge.mapObject).showTileBoundaries = true;"
         #expect(SetShowTileBoundaries(show: true).toJS() == expectedJS)

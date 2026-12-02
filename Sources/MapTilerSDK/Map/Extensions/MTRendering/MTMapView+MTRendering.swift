@@ -58,6 +58,15 @@ extension MTMapView: MTRendering {
         runCommand(Redraw(), completion: completionHandler)
     }
 
+    /// Resizes the map according to the dimensions of its container element.
+    /// - Parameter completionHandler: A handler block to execute when function finishes.
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func resize(
+        completionHandler: ((Result<Void, MTError>) -> Void)? = nil
+    ) {
+        runCommand(Resize(), completion: completionHandler)
+    }
+
     /// Displays tile boundaries on the map.
     /// - Parameters:
     ///   - show: A boolean value indicating whether to show tile boundaries.
@@ -186,6 +195,15 @@ extension MTMapView {
     public func redraw() async {
         await withCheckedContinuation { continuation in
             redraw { _ in
+                continuation.resume()
+            }
+        }
+    }
+
+    /// Resizes the map according to the dimensions of its container element.
+    public func resize() async {
+        await withCheckedContinuation { continuation in
+            resize { _ in
                 continuation.resume()
             }
         }

@@ -28,6 +28,9 @@ public protocol MTRendering {
     /// Schedules a re‑render of the map.
     func redraw() async
 
+    /// Resizes the map according to the dimensions of its container element.
+    func resize() async
+
     /// Displays tile boundaries on the map.
     /// - Parameter show: A boolean value indicating whether to show tile boundaries.
     func setShowTileBoundaries(_ show: Bool) async

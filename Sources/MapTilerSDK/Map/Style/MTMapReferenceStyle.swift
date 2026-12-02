@@ -179,6 +179,21 @@ public enum MTMapReferenceStyle: Identifiable, Hashable, Sendable, Codable {
         }
     }
 
+    /// Returns the default variant for this reference style.
+    public var defaultVariant: MTMapStyleVariant {
+        return .defaultVariant
+    }
+
+    /// Returns a boolean indicating whether this reference style has the given variant.
+    public func hasVariant(_ variant: MTMapStyleVariant) -> Bool {
+        return getVariants()?.contains(variant) ?? false
+    }
+
+    /// Returns the variant if it exists for this reference style, otherwise returns nil.
+    public func variant(_ variant: MTMapStyleVariant) -> MTMapStyleVariant? {
+        return hasVariant(variant) ? variant : nil
+    }
+
     /// Returns the reference style name.
     public func getName() -> String {
         switch self {

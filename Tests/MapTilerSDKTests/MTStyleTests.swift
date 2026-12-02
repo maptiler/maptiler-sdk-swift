@@ -50,7 +50,26 @@ struct MTStyleTests {
     @Test func mtMapReferenceStyle_containsDefaultVariant() async throws {
         for style in MTMapReferenceStyle.all() {
             #expect(style.getVariants()?.contains(.defaultVariant) ?? false)
+            #expect(style.defaultVariant == .defaultVariant)
+            #expect(style.hasVariant(.defaultVariant))
+            #expect(style.variant(.defaultVariant) == .defaultVariant)
         }
+    }
+
+    @Test func mtMapReferenceStyle_metadataCommands_shouldMatchJS() async throws {
+        let expectedDescJS = "\(MTBridge.sdkObject).\(MTBridge.styleObject).STREETS.getDescription();"
+        #expect(GetDescriptionForReferenceStyle(referenceStyle: .streets).toJS() == expectedDescJS)
+
+        let expectedTypeJS = "\(MTBridge.sdkObject).\(MTBridge.styleObject).STREETS.getType();"
+        #expect(GetTypeForReferenceStyle(referenceStyle: .streets).toJS() == expectedTypeJS)
+    }
+
+    @Test func mtMapStyleVariant_metadataCommands_shouldMatchJS() async throws {
+        let expectedDescJS = "\(MTBridge.sdkObject).\(MTBridge.styleObject).DARK.getDescription();"
+        #expect(GetDescriptionForStyleVariant(styleVariant: .dark).toJS() == expectedDescJS)
+
+        let expectedTypeJS = "\(MTBridge.sdkObject).\(MTBridge.styleObject).DARK.getType();"
+        #expect(GetTypeForStyleVariant(styleVariant: .dark).toJS() == expectedTypeJS)
     }
 
     @Test func getProjectionCommand_shouldMatchJS() async throws {

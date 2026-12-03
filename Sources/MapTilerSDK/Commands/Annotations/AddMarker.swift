@@ -77,14 +77,26 @@ package struct AddMarker: MTCommand {
             """
     }
     private func getPopupAttachment(for popup: MTTextPopup) -> String {
-        """
-            window.\(popup.identifier) = new maptilersdk.Popup({
-                offset: \(popup.offset ?? 0),
-                closeButton: \(popup.closeButton),
-                closeOnClick: \(popup.closeOnClick),
-                closeOnMove: \(popup.closeOnMove),
-                focusAfterOpen: \(popup.focusAfterOpen)
-            });
+        struct PopupOptions: Codable {
+            let offset: Double
+            let closeButton: Bool
+            let closeOnClick: Bool
+            let closeOnMove: Bool
+            let focusAfterOpen: Bool
+        }
+
+        let options = PopupOptions(
+            offset: popup.offset ?? 0,
+            closeButton: popup.closeButton,
+            closeOnClick: popup.closeOnClick,
+            closeOnMove: popup.closeOnMove,
+            focusAfterOpen: popup.focusAfterOpen
+        )
+
+        let json = options.toJSON() ?? "{}"
+
+        return """
+            window.\(popup.identifier) = new maptilersdk.Popup(\(json));
 
             window.\(popup.identifier)
             .setText('\(popup.text)')

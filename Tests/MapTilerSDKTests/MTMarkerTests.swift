@@ -89,10 +89,10 @@ struct MTMarkerTests {
 
         let jsString = AddMarker(marker: marker).toJS()
 
-        #expect(jsString.contains("closeButton: false"))
-        #expect(jsString.contains("closeOnClick: false"))
-        #expect(jsString.contains("closeOnMove: true"))
-        #expect(jsString.contains("focusAfterOpen: false"))
+        #expect(jsString.contains("\"closeButton\":false"))
+        #expect(jsString.contains("\"closeOnClick\":false"))
+        #expect(jsString.contains("\"closeOnMove\":true"))
+        #expect(jsString.contains("\"focusAfterOpen\":false"))
     }
 
     @Test func addMarkersCommand_includesAnchorAndOffsetForSharedIcon() async throws {

@@ -36,25 +36,7 @@ package struct AddMarker: MTCommand {
         ]
 
         if let popup = marker.popup {
-            popupAttachment = """
-                window.\(popup.identifier) = new maptilersdk.Popup({ offset: \(popup.offset ?? 0) });
-
-                window.\(popup.identifier)
-                .setText('\(popup.text)')
-
-                // Bridge popup open/close events to Swift for marker-attached popup
-                window.postPopupEvent_\(popup.identifier) = (eventName) => {
-                    window.webkit.messageHandlers.mapHandler.postMessage(
-                        JSON.stringify({
-                            event: eventName,
-                            data: { id: '\(popup.identifier)' }
-                        })
-                    );
-                };
-
-                window.\(popup.identifier).on('open', () => window.postPopupEvent_\(popup.identifier)('open'));
-                window.\(popup.identifier).on('close', () => window.postPopupEvent_\(popup.identifier)('close'));
-                """
+            popupAttachment = getPopupAttachment(for: popup)
         }
 
         let popupString = marker.popup != nil
@@ -93,6 +75,45 @@ package struct AddMarker: MTCommand {
 
             \(markerDragEventHandlers(for: marker))
             """
+    }
+    private func getPopupAttachment(for popup: MTTextPopup) -> String {
+        struct PopupOptions: Codable {
+            let offset: Double
+            let closeButton: Bool
+            let closeOnClick: Bool
+            let closeOnMove: Bool
+            let focusAfterOpen: Bool
+        }
+
+        let options = PopupOptions(
+            offset: popup.offset ?? 0,
+            closeButton: popup.closeButton,
+            closeOnClick: popup.closeOnClick,
+            closeOnMove: popup.closeOnMove,
+            focusAfterOpen: popup.focusAfterOpen
+        )
+
+        let json = options.toJSON() ?? "{}"
+
+        return """
+            window.\(popup.identifier) = new maptilersdk.Popup(\(json));
+
+            window.\(popup.identifier)
+            .setText('\(popup.text)')
+
+            // Bridge popup open/close events to Swift for marker-attached popup
+            window.postPopupEvent_\(popup.identifier) = (eventName) => {
+                window.webkit.messageHandlers.mapHandler.postMessage(
+                    JSON.stringify({
+                        event: eventName,
+                        data: { id: '\(popup.identifier)' }
+                    })
+                );
+            };
+
+            window.\(popup.identifier).on('open', () => window.postPopupEvent_\(popup.identifier)('open'));
+            window.\(popup.identifier).on('close', () => window.postPopupEvent_\(popup.identifier)('close'));
+        """
     }
 }
 

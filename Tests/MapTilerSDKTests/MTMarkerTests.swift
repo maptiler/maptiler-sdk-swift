@@ -76,6 +76,25 @@ struct MTMarkerTests {
         #expect(jsString.contains("id: '\(marker.identifier)'"))
     }
 
+    @Test func addMarkerCommand_forwardsAttachedPopupOptions() async throws {
+        let popup = MTTextPopup(
+            coordinates: coordinate,
+            text: "Hello",
+            closeButton: false,
+            closeOnClick: false,
+            closeOnMove: true,
+            focusAfterOpen: false
+        )
+        let marker = MTMarker(coordinates: coordinate, popup: popup)
+
+        let jsString = AddMarker(marker: marker).toJS()
+
+        #expect(jsString.contains("closeButton: false"))
+        #expect(jsString.contains("closeOnClick: false"))
+        #expect(jsString.contains("closeOnMove: true"))
+        #expect(jsString.contains("focusAfterOpen: false"))
+    }
+
     @Test func addMarkersCommand_includesAnchorAndOffsetForSharedIcon() async throws {
         let renderer = UIGraphicsImageRenderer(size: CGSize(width: 2, height: 2))
         let image = renderer.image { context in

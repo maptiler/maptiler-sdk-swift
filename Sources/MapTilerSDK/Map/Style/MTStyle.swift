@@ -201,6 +201,190 @@ public class MTStyle {
         mapView.getName(for: styleVariant, completionHandler: completionHandler)
     }
 
+    /// Returns description of the current reference style.
+    ///   - Parameters:
+    ///     - completionHandler: A handler block to execute when function finishes.
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func getDescriptionForCurrentReferenceStyle(completionHandler: ((Result<String, MTError>) -> Void)? = nil) {
+        mapView.getDescription(for: referenceStyle, completionHandler: completionHandler)
+    }
+
+    /// Returns description of the provided reference style.
+    /// - Parameters:
+    ///     - referenceStyle:  Reference style for which to get description.
+    ///     - completionHandler: A handler block to execute when function finishes.
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func getDescription(
+        for referenceStyle: MTMapReferenceStyle,
+        completionHandler: ((Result<String, MTError>) -> Void)? = nil
+    ) {
+        mapView.getDescription(for: referenceStyle, completionHandler: completionHandler)
+    }
+
+    /// Returns description of the current style variant, if it exists.
+    ///   - Parameters:
+    ///     - completionHandler: A handler block to execute when function finishes.
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func getDescriptionForCurrentStyleVariant(completionHandler: ((Result<String, MTError>) -> Void)? = nil) {
+        guard let styleVariant else {
+            completionHandler?(.failure(MTError.bridgeNotLoaded))
+            return
+        }
+
+        mapView.getDescription(for: styleVariant, completionHandler: completionHandler)
+    }
+
+    /// Returns description for the provided style variant.
+    /// - Parameters:
+    ///     - styleVariant:  Style variant for which to get description.
+    ///     - completionHandler: A handler block to execute when function finishes.
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func getDescription(
+        for styleVariant: MTMapStyleVariant,
+        completionHandler: ((Result<String, MTError>) -> Void)? = nil
+    ) {
+        mapView.getDescription(for: styleVariant, completionHandler: completionHandler)
+    }
+
+    /// Returns fullname of the current reference style.
+    ///   - Parameters:
+    ///     - completionHandler: A handler block to execute when function finishes.
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func getFullNameForCurrentReferenceStyle(completionHandler: ((Result<String, MTError>) -> Void)? = nil) {
+        mapView.getFullName(for: referenceStyle, completionHandler: completionHandler)
+    }
+
+    /// Returns fullname of the provided reference style.
+    /// - Parameters:
+    ///     - referenceStyle:  Reference style for which to get fullname.
+    ///     - completionHandler: A handler block to execute when function finishes.
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func getFullName(
+        for referenceStyle: MTMapReferenceStyle,
+        completionHandler: ((Result<String, MTError>) -> Void)? = nil
+    ) {
+        mapView.getFullName(for: referenceStyle, completionHandler: completionHandler)
+    }
+
+    /// Returns fullname of the current style variant, if it exists.
+    ///   - Parameters:
+    ///     - completionHandler: A handler block to execute when function finishes.
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func getFullNameForCurrentStyleVariant(completionHandler: ((Result<String, MTError>) -> Void)? = nil) {
+        guard let styleVariant else {
+            completionHandler?(.failure(MTError.bridgeNotLoaded))
+            return
+        }
+
+        mapView.getFullName(for: styleVariant, completionHandler: completionHandler)
+    }
+
+    /// Returns fullname for the provided style variant.
+    /// - Parameters:
+    ///     - styleVariant:  Style variant for which to get fullname.
+    ///     - completionHandler: A handler block to execute when function finishes.
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func getFullName(
+        for styleVariant: MTMapStyleVariant,
+        completionHandler: ((Result<String, MTError>) -> Void)? = nil
+    ) {
+        mapView.getFullName(for: styleVariant, completionHandler: completionHandler)
+    }
+
+    /// Returns imageurl of the current reference style.
+    ///   - Parameters:
+    ///     - completionHandler: A handler block to execute when function finishes.
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func getImageURLForCurrentReferenceStyle(completionHandler: ((Result<String, MTError>) -> Void)? = nil) {
+        mapView.getImageURL(for: referenceStyle, completionHandler: completionHandler)
+    }
+
+    /// Returns imageurl of the provided reference style.
+    /// - Parameters:
+    ///     - referenceStyle:  Reference style for which to get imageurl.
+    ///     - completionHandler: A handler block to execute when function finishes.
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func getImageURL(
+        for referenceStyle: MTMapReferenceStyle,
+        completionHandler: ((Result<String, MTError>) -> Void)? = nil
+    ) {
+        mapView.getImageURL(for: referenceStyle, completionHandler: completionHandler)
+    }
+
+    /// Returns imageurl of the current style variant, if it exists.
+    ///   - Parameters:
+    ///     - completionHandler: A handler block to execute when function finishes.
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func getImageURLForCurrentStyleVariant(completionHandler: ((Result<String, MTError>) -> Void)? = nil) {
+        guard let styleVariant else {
+            completionHandler?(.failure(MTError.bridgeNotLoaded))
+            return
+        }
+
+        mapView.getImageURL(for: styleVariant, completionHandler: completionHandler)
+    }
+
+    /// Returns imageurl for the provided style variant.
+    /// - Parameters:
+    ///     - styleVariant:  Style variant for which to get imageurl.
+    ///     - completionHandler: A handler block to execute when function finishes.
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func getImageURL(
+        for styleVariant: MTMapStyleVariant,
+        completionHandler: ((Result<String, MTError>) -> Void)? = nil
+    ) {
+        mapView.getImageURL(for: styleVariant, completionHandler: completionHandler)
+    }
+
+    /// Returns expandedstyleurl of the current reference style.
+    ///   - Parameters:
+    ///     - completionHandler: A handler block to execute when function finishes.
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func getExpandedStyleURLForCurrentReferenceStyle(
+        completionHandler: ((Result<String, MTError>) -> Void)? = nil
+    ) {
+        mapView.getExpandedStyleURL(for: referenceStyle, completionHandler: completionHandler)
+    }
+
+    /// Returns expandedstyleurl of the provided reference style.
+    /// - Parameters:
+    ///     - referenceStyle:  Reference style for which to get expandedstyleurl.
+    ///     - completionHandler: A handler block to execute when function finishes.
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func getExpandedStyleURL(
+        for referenceStyle: MTMapReferenceStyle,
+        completionHandler: ((Result<String, MTError>) -> Void)? = nil
+    ) {
+        mapView.getExpandedStyleURL(for: referenceStyle, completionHandler: completionHandler)
+    }
+
+    /// Returns expandedstyleurl of the current style variant, if it exists.
+    ///   - Parameters:
+    ///     - completionHandler: A handler block to execute when function finishes.
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func getExpandedStyleURLForCurrentStyleVariant(
+        completionHandler: ((Result<String, MTError>) -> Void)? = nil
+    ) {
+        guard let styleVariant else {
+            completionHandler?(.failure(MTError.bridgeNotLoaded))
+            return
+        }
+
+        mapView.getExpandedStyleURL(for: styleVariant, completionHandler: completionHandler)
+    }
+
+    /// Returns expandedstyleurl for the provided style variant.
+    /// - Parameters:
+    ///     - styleVariant:  Style variant for which to get expandedstyleurl.
+    ///     - completionHandler: A handler block to execute when function finishes.
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func getExpandedStyleURL(
+        for styleVariant: MTMapStyleVariant,
+        completionHandler: ((Result<String, MTError>) -> Void)? = nil
+    ) {
+        mapView.getExpandedStyleURL(for: styleVariant, completionHandler: completionHandler)
+    }
+
     // MARK: - Utilities
     /// Forces a style reload using the current reference style and variant.
     /// Also reapplies any configured `space` from map options to keep background consistent.
@@ -229,6 +413,306 @@ public class MTStyle {
 }
 
 extension MTStyle {
+
+    /// Returns description of the current reference style.
+    public func getDescriptionForCurrentReferenceStyle() async -> String {
+        await withCheckedContinuation { continuation in
+            getDescriptionForCurrentReferenceStyle { result in
+                switch result {
+                case .success(let result):
+                    continuation.resume(returning: result)
+                case .failure:
+                    continuation.resume(returning: "")
+                }
+            }
+        }
+    }
+
+    /// Returns description of the provided reference style.
+    /// - Parameters:
+    ///     - referenceStyle:  Reference style for which to get description.
+    public func getDescription(for referenceStyle: MTMapReferenceStyle) async -> String {
+        await withCheckedContinuation { continuation in
+            getDescription(for: referenceStyle) { result in
+                switch result {
+                case .success(let result):
+                    continuation.resume(returning: result)
+                case .failure:
+                    continuation.resume(returning: "")
+                }
+            }
+        }
+    }
+
+    /// Returns description of the current style variant, if it exists.
+    public func getDescriptionForCurrentStyleVariant() async -> String? {
+        await withCheckedContinuation { continuation in
+            getDescriptionForCurrentStyleVariant { result in
+                switch result {
+                case .success(let result):
+                    continuation.resume(returning: result)
+                case .failure:
+                    continuation.resume(returning: "")
+                }
+            }
+        }
+    }
+
+    /// Returns description for the provided style variant.
+    /// - Parameters:
+    ///     - styleVariant:  Style variant for which to get description.
+    public func getDescription(for styleVariant: MTMapStyleVariant) async -> String {
+        await withCheckedContinuation { continuation in
+            getDescription(for: styleVariant) { result in
+                switch result {
+                case .success(let result):
+                    continuation.resume(returning: result)
+                case .failure:
+                    continuation.resume(returning: "")
+                }
+            }
+        }
+    }
+
+    /// Returns fullname of the current reference style.
+    public func getFullNameForCurrentReferenceStyle() async -> String {
+        await withCheckedContinuation { continuation in
+            getFullNameForCurrentReferenceStyle { result in
+                switch result {
+                case .success(let result):
+                    continuation.resume(returning: result)
+                case .failure:
+                    continuation.resume(returning: "")
+                }
+            }
+        }
+    }
+
+    /// Returns fullname of the provided reference style.
+    /// - Parameters:
+    ///     - referenceStyle:  Reference style for which to get fullname.
+    public func getFullName(for referenceStyle: MTMapReferenceStyle) async -> String {
+        await withCheckedContinuation { continuation in
+            getFullName(for: referenceStyle) { result in
+                switch result {
+                case .success(let result):
+                    continuation.resume(returning: result)
+                case .failure:
+                    continuation.resume(returning: "")
+                }
+            }
+        }
+    }
+
+    /// Returns fullname of the current style variant, if it exists.
+    public func getFullNameForCurrentStyleVariant() async -> String? {
+        await withCheckedContinuation { continuation in
+            getFullNameForCurrentStyleVariant { result in
+                switch result {
+                case .success(let result):
+                    continuation.resume(returning: result)
+                case .failure:
+                    continuation.resume(returning: "")
+                }
+            }
+        }
+    }
+
+    /// Returns fullname for the provided style variant.
+    /// - Parameters:
+    ///     - styleVariant:  Style variant for which to get fullname.
+    public func getFullName(for styleVariant: MTMapStyleVariant) async -> String {
+        await withCheckedContinuation { continuation in
+            getFullName(for: styleVariant) { result in
+                switch result {
+                case .success(let result):
+                    continuation.resume(returning: result)
+                case .failure:
+                    continuation.resume(returning: "")
+                }
+            }
+        }
+    }
+
+    /// Returns imageurl of the current reference style.
+    public func getImageURLForCurrentReferenceStyle() async -> String {
+        await withCheckedContinuation { continuation in
+            getImageURLForCurrentReferenceStyle { result in
+                switch result {
+                case .success(let result):
+                    continuation.resume(returning: result)
+                case .failure:
+                    continuation.resume(returning: "")
+                }
+            }
+        }
+    }
+
+    /// Returns imageurl of the provided reference style.
+    /// - Parameters:
+    ///     - referenceStyle:  Reference style for which to get imageurl.
+    public func getImageURL(for referenceStyle: MTMapReferenceStyle) async -> String {
+        await withCheckedContinuation { continuation in
+            getImageURL(for: referenceStyle) { result in
+                switch result {
+                case .success(let result):
+                    continuation.resume(returning: result)
+                case .failure:
+                    continuation.resume(returning: "")
+                }
+            }
+        }
+    }
+
+    /// Returns imageurl of the current style variant, if it exists.
+    public func getImageURLForCurrentStyleVariant() async -> String? {
+        await withCheckedContinuation { continuation in
+            getImageURLForCurrentStyleVariant { result in
+                switch result {
+                case .success(let result):
+                    continuation.resume(returning: result)
+                case .failure:
+                    continuation.resume(returning: "")
+                }
+            }
+        }
+    }
+
+    /// Returns imageurl for the provided style variant.
+    /// - Parameters:
+    ///     - styleVariant:  Style variant for which to get imageurl.
+    public func getImageURL(for styleVariant: MTMapStyleVariant) async -> String {
+        await withCheckedContinuation { continuation in
+            getImageURL(for: styleVariant) { result in
+                switch result {
+                case .success(let result):
+                    continuation.resume(returning: result)
+                case .failure:
+                    continuation.resume(returning: "")
+                }
+            }
+        }
+    }
+
+    /// Returns expandedstyleurl of the current reference style.
+    public func getExpandedStyleURLForCurrentReferenceStyle() async -> String {
+        await withCheckedContinuation { continuation in
+            getExpandedStyleURLForCurrentReferenceStyle { result in
+                switch result {
+                case .success(let result):
+                    continuation.resume(returning: result)
+                case .failure:
+                    continuation.resume(returning: "")
+                }
+            }
+        }
+    }
+
+    /// Returns expandedstyleurl of the provided reference style.
+    /// - Parameters:
+    ///     - referenceStyle:  Reference style for which to get expandedstyleurl.
+    public func getExpandedStyleURL(for referenceStyle: MTMapReferenceStyle) async -> String {
+        await withCheckedContinuation { continuation in
+            getExpandedStyleURL(for: referenceStyle) { result in
+                switch result {
+                case .success(let result):
+                    continuation.resume(returning: result)
+                case .failure:
+                    continuation.resume(returning: "")
+                }
+            }
+        }
+    }
+
+    /// Returns expandedstyleurl of the current style variant, if it exists.
+    public func getExpandedStyleURLForCurrentStyleVariant() async -> String? {
+        await withCheckedContinuation { continuation in
+            getExpandedStyleURLForCurrentStyleVariant { result in
+                switch result {
+                case .success(let result):
+                    continuation.resume(returning: result)
+                case .failure:
+                    continuation.resume(returning: "")
+                }
+            }
+        }
+    }
+
+    /// Returns expandedstyleurl for the provided style variant.
+    /// - Parameters:
+    ///     - styleVariant:  Style variant for which to get expandedstyleurl.
+    public func getExpandedStyleURL(for styleVariant: MTMapStyleVariant) async -> String {
+        await withCheckedContinuation { continuation in
+            getExpandedStyleURL(for: styleVariant) { result in
+                switch result {
+                case .success(let result):
+                    continuation.resume(returning: result)
+                case .failure:
+                    continuation.resume(returning: "")
+                }
+            }
+        }
+    }
+
+    /// Returns type of the current reference style.
+    public func getTypeForCurrentReferenceStyle() async -> String {
+        await withCheckedContinuation { continuation in
+            getTypeForCurrentReferenceStyle { result in
+                switch result {
+                case .success(let result):
+                    continuation.resume(returning: result)
+                case .failure:
+                    continuation.resume(returning: "")
+                }
+            }
+        }
+    }
+
+    /// Returns type of the provided reference style.
+    /// - Parameters:
+    ///     - referenceStyle:  Reference style for which to get type.
+    public func getType(for referenceStyle: MTMapReferenceStyle) async -> String {
+        await withCheckedContinuation { continuation in
+            getType(for: referenceStyle) { result in
+                switch result {
+                case .success(let result):
+                    continuation.resume(returning: result)
+                case .failure:
+                    continuation.resume(returning: "")
+                }
+            }
+        }
+    }
+
+    /// Returns type of the current style variant, if it exists.
+    public func getTypeForCurrentStyleVariant() async -> String? {
+        await withCheckedContinuation { continuation in
+            getTypeForCurrentStyleVariant { result in
+                switch result {
+                case .success(let result):
+                    continuation.resume(returning: result)
+                case .failure:
+                    continuation.resume(returning: "")
+                }
+            }
+        }
+    }
+
+    /// Returns type for the provided style variant.
+    /// - Parameters:
+    ///     - styleVariant:  Style variant for which to get type.
+    public func getType(for styleVariant: MTMapStyleVariant) async -> String {
+        await withCheckedContinuation { continuation in
+            getType(for: styleVariant) { result in
+                switch result {
+                case .success(let result):
+                    continuation.resume(returning: result)
+                case .failure:
+                    continuation.resume(returning: "")
+                }
+            }
+        }
+    }
     /// Adds a source to the map.
     ///
     /// - Parameters:
@@ -1139,5 +1623,52 @@ extension MTStyle {
                 }
             }
         }
+    }
+}
+
+extension MTStyle {
+    /// Returns type of the current reference style.
+    ///   - Parameters:
+    ///     - completionHandler: A handler block to execute when function finishes.
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func getTypeForCurrentReferenceStyle(completionHandler: ((Result<String, MTError>) -> Void)? = nil) {
+        mapView.getType(for: referenceStyle, completionHandler: completionHandler)
+    }
+
+    /// Returns type of the provided reference style.
+    /// - Parameters:
+    ///     - referenceStyle:  Reference style for which to get type.
+    ///     - completionHandler: A handler block to execute when function finishes.
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func getType(
+        for referenceStyle: MTMapReferenceStyle,
+        completionHandler: ((Result<String, MTError>) -> Void)? = nil
+    ) {
+        mapView.getType(for: referenceStyle, completionHandler: completionHandler)
+    }
+
+    /// Returns type of the current style variant, if it exists.
+    ///   - Parameters:
+    ///     - completionHandler: A handler block to execute when function finishes.
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func getTypeForCurrentStyleVariant(completionHandler: ((Result<String, MTError>) -> Void)? = nil) {
+        guard let styleVariant else {
+            completionHandler?(.failure(MTError.bridgeNotLoaded))
+            return
+        }
+
+        mapView.getType(for: styleVariant, completionHandler: completionHandler)
+    }
+
+    /// Returns type for the provided style variant.
+    /// - Parameters:
+    ///     - styleVariant:  Style variant for which to get type.
+    ///     - completionHandler: A handler block to execute when function finishes.
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func getType(
+        for styleVariant: MTMapStyleVariant,
+        completionHandler: ((Result<String, MTError>) -> Void)? = nil
+    ) {
+        mapView.getType(for: styleVariant, completionHandler: completionHandler)
     }
 }

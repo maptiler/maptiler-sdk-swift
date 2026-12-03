@@ -733,6 +733,106 @@ extension MTMapView: MTStylable {
         )
     }
 
+    package func getDescription(
+        for referenceStyle: MTMapReferenceStyle,
+        completionHandler: ((Result<String, MTError>) -> Void)? = nil
+    ) {
+        runCommandWithStringReturnValue(
+            GetDescriptionForReferenceStyle(referenceStyle: referenceStyle),
+            completion: completionHandler
+        )
+    }
+
+    package func getDescription(
+        for styleVariant: MTMapStyleVariant,
+        completionHandler: ((Result<String, MTError>) -> Void)? = nil
+    ) {
+        runCommandWithStringReturnValue(
+            GetDescriptionForStyleVariant(styleVariant: styleVariant),
+            completion: completionHandler
+        )
+    }
+
+    package func getFullName(
+        for referenceStyle: MTMapReferenceStyle,
+        completionHandler: ((Result<String, MTError>) -> Void)? = nil
+    ) {
+        runCommandWithStringReturnValue(
+            GetFullNameForReferenceStyle(referenceStyle: referenceStyle),
+            completion: completionHandler
+        )
+    }
+
+    package func getFullName(
+        for styleVariant: MTMapStyleVariant,
+        completionHandler: ((Result<String, MTError>) -> Void)? = nil
+    ) {
+        runCommandWithStringReturnValue(
+            GetFullNameForStyleVariant(styleVariant: styleVariant),
+            completion: completionHandler
+        )
+    }
+
+    package func getImageURL(
+        for referenceStyle: MTMapReferenceStyle,
+        completionHandler: ((Result<String, MTError>) -> Void)? = nil
+    ) {
+        runCommandWithStringReturnValue(
+            GetImageURLForReferenceStyle(referenceStyle: referenceStyle),
+            completion: completionHandler
+        )
+    }
+
+    package func getImageURL(
+        for styleVariant: MTMapStyleVariant,
+        completionHandler: ((Result<String, MTError>) -> Void)? = nil
+    ) {
+        runCommandWithStringReturnValue(
+            GetImageURLForStyleVariant(styleVariant: styleVariant),
+            completion: completionHandler
+        )
+    }
+
+    package func getExpandedStyleURL(
+        for referenceStyle: MTMapReferenceStyle,
+        completionHandler: ((Result<String, MTError>) -> Void)? = nil
+    ) {
+        runCommandWithStringReturnValue(
+            GetExpandedStyleURLForReferenceStyle(referenceStyle: referenceStyle),
+            completion: completionHandler
+        )
+    }
+
+    package func getExpandedStyleURL(
+        for styleVariant: MTMapStyleVariant,
+        completionHandler: ((Result<String, MTError>) -> Void)? = nil
+    ) {
+        runCommandWithStringReturnValue(
+            GetExpandedStyleURLForStyleVariant(styleVariant: styleVariant),
+            completion: completionHandler
+        )
+    }
+
+    package func getType(
+        for referenceStyle: MTMapReferenceStyle,
+        completionHandler: ((Result<String, MTError>) -> Void)? = nil
+    ) {
+        runCommandWithStringReturnValue(
+            GetTypeForReferenceStyle(referenceStyle: referenceStyle),
+            completion: completionHandler
+        )
+    }
+
+    package func getType(
+        for styleVariant: MTMapStyleVariant,
+        completionHandler: ((Result<String, MTError>) -> Void)? = nil
+    ) {
+        runCommandWithStringReturnValue(
+            GetTypeForStyleVariant(styleVariant: styleVariant),
+            completion: completionHandler
+        )
+    }
+
     package func addSource(_ source: MTSource, completionHandler: ((Result<Void, MTError>) -> Void)? = nil) {
         runCommand(AddSource(source: source), completion: completionHandler)
     }

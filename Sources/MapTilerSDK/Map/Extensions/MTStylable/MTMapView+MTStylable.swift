@@ -1186,6 +1186,14 @@ extension MTMapView: MTStylable {
         runCommand(PauseVideoSource(source: source), completion: completionHandler)
     }
 
+    package func seek(
+        _ source: MTVideoSource,
+        to seconds: Double,
+        completionHandler: ((Result<Void, MTError>) -> Void)? = nil
+    ) {
+        runCommand(SeekVideoSource(source: source, seconds: seconds), completion: completionHandler)
+    }
+
     /// Returns the filter applied to the specified layer.
     @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
     public func getFilter(

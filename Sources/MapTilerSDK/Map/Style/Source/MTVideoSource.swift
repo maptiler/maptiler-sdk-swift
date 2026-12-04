@@ -119,6 +119,21 @@ extension MTVideoSource {
     public func pause(in mapView: MTMapView, completionHandler: ((Result<Void, MTError>) -> Void)? = nil) {
         mapView.pause(self, completionHandler: completionHandler)
     }
+
+    /// Seeks to a specific time in the video source.
+    /// - Parameters:
+    ///   - seconds: The time in seconds to seek to.
+    ///   - mapView: MTMapView which holds the source.
+    ///   - completionHandler: A handler block to execute when function finishes.
+    @MainActor
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func seek(
+        to seconds: Double,
+        in mapView: MTMapView,
+        completionHandler: ((Result<Void, MTError>) -> Void)? = nil
+    ) {
+        mapView.seek(self, to: seconds, completionHandler: completionHandler)
+    }
 }
 
 // MARK: - Playback controls (async)
@@ -138,6 +153,19 @@ extension MTVideoSource {
     public func pause(in mapView: MTMapView) async {
         await withCheckedContinuation { continuation in
             pause(in: mapView) { _ in
+                continuation.resume()
+            }
+        }
+    }
+
+    /// Seeks to a specific time in the video source (async).
+    /// - Parameters:
+    ///   - seconds: The time in seconds to seek to.
+    ///   - mapView: MTMapView which holds the source.
+    @MainActor
+    public func seek(to seconds: Double, in mapView: MTMapView) async {
+        await withCheckedContinuation { continuation in
+            seek(to: seconds, in: mapView) { _ in
                 continuation.resume()
             }
         }

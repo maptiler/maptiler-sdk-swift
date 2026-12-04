@@ -183,6 +183,90 @@ public class MTGeoJSONSource: MTSource, @unchecked Sendable, Codable {
     public func getSource(in mapView: MTMapView, completionHandler: @escaping (Result<String?, MTError>) -> Void) {
         mapView.getSource(id: self.identifier, completionHandler: completionHandler)
     }
+
+    /// Fetches the zoom at which the given cluster expands.
+    /// - Parameters:
+    ///   - clusterId: The cluster id.
+    ///   - mapView: MTMapView which holds the source.
+    ///   - completionHandler: A handler block to execute when function finishes.
+    @MainActor
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func getClusterExpansionZoom(
+        clusterId: Int,
+        in mapView: MTMapView,
+        completionHandler: @escaping (Result<Int, MTError>) -> Void
+    ) {
+        let command = GetClusterExpansionZoom(sourceId: self.identifier, clusterId: clusterId)
+        mapView.runCommandWithDoubleReturnValue(command) { result in
+            switch result {
+            case .success(let zoom):
+                completionHandler(.success(Int(zoom)))
+            case .failure(let error):
+                completionHandler(.failure(error))
+            }
+        }
+    }
+
+    /// Fetches the children of the given cluster on the next zoom level.
+    /// - Parameters:
+    ///   - clusterId: The cluster id.
+    ///   - mapView: MTMapView which holds the source.
+    ///   - completionHandler: A handler block to execute when function finishes.
+    @MainActor
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func getClusterChildren(
+        clusterId: Int,
+        in mapView: MTMapView,
+        completionHandler: @escaping (Result<String, MTError>) -> Void
+    ) {
+        let command = GetClusterChildren(sourceId: self.identifier, clusterId: clusterId)
+        mapView.runCommandWithStringReturnValue(command, completion: completionHandler)
+    }
+
+    /// Fetches the original points that belong to the cluster.
+    /// - Parameters:
+    ///   - clusterId: The cluster id.
+    ///   - limit: The number of features to return.
+    ///   - offset: The offset.
+    ///   - mapView: MTMapView which holds the source.
+    ///   - completionHandler: A handler block to execute when function finishes.
+    @MainActor
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func getClusterLeaves(
+        clusterId: Int,
+        limit: Int,
+        offset: Int,
+        in mapView: MTMapView,
+        completionHandler: @escaping (Result<String, MTError>) -> Void
+    ) {
+        let command = GetClusterLeaves(sourceId: self.identifier, clusterId: clusterId, limit: limit, offset: offset)
+        mapView.runCommandWithStringReturnValue(command, completion: completionHandler)
+    }
+
+    /// Sets the cluster options.
+    /// - Parameters:
+    ///   - isCluster: Whether clustering is enabled.
+    ///   - clusterMaxZoom: Max zoom on which to cluster points.
+    ///   - clusterRadius: Radius of each cluster.
+    ///   - mapView: MTMapView which holds the source.
+    ///   - completionHandler: A handler block to execute when function finishes.
+    @MainActor
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func setClusterOptions(
+        isCluster: Bool? = nil,
+        clusterMaxZoom: Double? = nil,
+        clusterRadius: Double? = nil,
+        in mapView: MTMapView,
+        completionHandler: ((Result<Void, MTError>) -> Void)? = nil
+    ) {
+        let command = SetClusterOptions(
+            sourceId: self.identifier,
+            isCluster: isCluster,
+            clusterMaxZoom: clusterMaxZoom,
+            clusterRadius: clusterRadius
+        )
+        mapView.runCommand(command, completion: completionHandler)
+    }
 }
 
 // Concurrency
@@ -208,6 +292,77 @@ extension MTGeoJSONSource {
     @MainActor
     public func getSource(in mapView: MTMapView) async -> String? {
         await mapView.getSource(id: self.identifier)
+    }
+
+    /// Fetches the zoom at which the given cluster expands.
+    /// - Parameters:
+    ///   - clusterId: The cluster id.
+    ///   - mapView: MTMapView which holds the source.
+    @MainActor
+    public func getClusterExpansionZoom(clusterId: Int, in mapView: MTMapView) async throws -> Int {
+        try await withCheckedThrowingContinuation { continuation in
+            getClusterExpansionZoom(clusterId: clusterId, in: mapView) { result in
+                continuation.resume(with: result)
+            }
+        }
+    }
+
+    /// Fetches the children of the given cluster on the next zoom level.
+    /// - Parameters:
+    ///   - clusterId: The cluster id.
+    ///   - mapView: MTMapView which holds the source.
+    @MainActor
+    public func getClusterChildren(clusterId: Int, in mapView: MTMapView) async throws -> String {
+        try await withCheckedThrowingContinuation { continuation in
+            getClusterChildren(clusterId: clusterId, in: mapView) { result in
+                continuation.resume(with: result)
+            }
+        }
+    }
+
+    /// Fetches the original points that belong to the cluster.
+    /// - Parameters:
+    ///   - clusterId: The cluster id.
+    ///   - limit: The number of features to return.
+    ///   - offset: The offset.
+    ///   - mapView: MTMapView which holds the source.
+    @MainActor
+    public func getClusterLeaves(
+        clusterId: Int,
+        limit: Int,
+        offset: Int,
+        in mapView: MTMapView
+    ) async throws -> String {
+        try await withCheckedThrowingContinuation { continuation in
+            getClusterLeaves(clusterId: clusterId, limit: limit, offset: offset, in: mapView) { result in
+                continuation.resume(with: result)
+            }
+        }
+    }
+
+    /// Sets the cluster options.
+    /// - Parameters:
+    ///   - isCluster: Whether clustering is enabled.
+    ///   - clusterMaxZoom: Max zoom on which to cluster points.
+    ///   - clusterRadius: Radius of each cluster.
+    ///   - mapView: MTMapView which holds the source.
+    @MainActor
+    public func setClusterOptions(
+        isCluster: Bool? = nil,
+        clusterMaxZoom: Double? = nil,
+        clusterRadius: Double? = nil,
+        in mapView: MTMapView
+    ) async {
+        await withCheckedContinuation { continuation in
+            setClusterOptions(
+                isCluster: isCluster,
+                clusterMaxZoom: clusterMaxZoom,
+                clusterRadius: clusterRadius,
+                in: mapView
+            ) { _ in
+                continuation.resume()
+            }
+        }
     }
 }
 

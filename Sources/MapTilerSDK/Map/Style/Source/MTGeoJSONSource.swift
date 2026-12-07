@@ -174,6 +174,51 @@ public class MTGeoJSONSource: MTSource, @unchecked Sendable, Codable {
         mapView.setData(data: data, to: self, completionHandler: completionHandler)
     }
 
+    /// Sets the GeoJSON data of the source.
+    ///
+    /// Used for updating the source data.
+    /// - Parameters:
+    ///    - geoJSON: GeoJSON string.
+    ///    - mapView: MTMapView which holds the source.
+    ///    - completionHandler: A handler block to execute when function finishes.
+    @MainActor
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func setData(
+        geoJSON: String,
+        in mapView: MTMapView,
+        completionHandler: ((Result<Void, MTError>) -> Void)? = nil
+    ) {
+        let command = SetGeoJSONDataToSource(sourceId: self.identifier, geoJSON: geoJSON)
+        mapView.runCommand(command, completion: completionHandler)
+    }
+
+    /// Gets the current data of the source.
+    /// - Parameters:
+    ///    - mapView: MTMapView which holds the source.
+    ///    - completionHandler: A handler block to execute when function finishes.
+    @MainActor
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func getData(in mapView: MTMapView, completionHandler: @escaping (Result<String, MTError>) -> Void) {
+        let command = GetDataFromSource(sourceId: self.identifier)
+        mapView.runCommandWithStringReturnValue(command, completion: completionHandler)
+    }
+
+    /// Updates the data of the source.
+    /// - Parameters:
+    ///    - diff: The diff object containing add, update, and remove arrays.
+    ///    - mapView: MTMapView which holds the source.
+    ///    - completionHandler: A handler block to execute when function finishes.
+    @MainActor
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func updateData(
+        diff: MTGeoJSONSourceDiff,
+        in mapView: MTMapView,
+        completionHandler: ((Result<Void, MTError>) -> Void)? = nil
+    ) {
+        let command = UpdateDataInSource(sourceId: self.identifier, diff: diff)
+        mapView.runCommand(command, completion: completionHandler)
+    }
+
     /// Retrieves the serialized source definition from the map.
     /// - Parameters:
     ///   - mapView: MTMapView which holds the source.
@@ -281,6 +326,46 @@ extension MTGeoJSONSource {
     public func setData(data: URL, in mapView: MTMapView) async {
         await withCheckedContinuation { continuation in
             setData(data: data, in: mapView) { _ in
+                continuation.resume()
+            }
+        }
+    }
+
+    /// Sets the GeoJSON data of the source.
+    ///
+    /// Used for updating the source data.
+    /// - Parameters:
+    ///    - geoJSON: GeoJSON string.
+    ///    - mapView: MTMapView which holds the source.
+    @MainActor
+    public func setData(geoJSON: String, in mapView: MTMapView) async {
+        await withCheckedContinuation { continuation in
+            setData(geoJSON: geoJSON, in: mapView) { _ in
+                continuation.resume()
+            }
+        }
+    }
+
+    /// Gets the current data of the source.
+    /// - Parameters:
+    ///    - mapView: MTMapView which holds the source.
+    @MainActor
+    public func getData(in mapView: MTMapView) async throws -> String {
+        try await withCheckedThrowingContinuation { continuation in
+            getData(in: mapView) { result in
+                continuation.resume(with: result)
+            }
+        }
+    }
+
+    /// Updates the data of the source.
+    /// - Parameters:
+    ///    - diff: The diff object containing add, update, and remove arrays.
+    ///    - mapView: MTMapView which holds the source.
+    @MainActor
+    public func updateData(diff: MTGeoJSONSourceDiff, in mapView: MTMapView) async {
+        await withCheckedContinuation { continuation in
+            updateData(diff: diff, in: mapView) { _ in
                 continuation.resume()
             }
         }

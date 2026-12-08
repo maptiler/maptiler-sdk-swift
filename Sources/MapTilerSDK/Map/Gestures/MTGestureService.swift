@@ -175,6 +175,17 @@ extension MTGestureService {
             await gesture.disable()
 
             enabledGestures.removeValue(forKey: type)
+
+            switch type {
+            case .doubleTapZoomIn:
+                mapView.options?.setDoubleTapShouldZoom(false)
+            case .dragPan:
+                mapView.options?.setDragPanIsEnabled(false)
+            case .twoFingersDragPitch:
+                mapView.options?.setShouldDragToPitch(false)
+            case .pinchRotateAndZoom:
+                mapView.options?.setShouldPinchToRotateAndZoom(false)
+            }
         }
     }
 

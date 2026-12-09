@@ -12,6 +12,7 @@ import WebKit
 @MainActor
 protocol WebViewManagerDelegate: AnyObject {
     func webViewManager(_ manager: WebViewManager, didFinishNavigation navigation: WKNavigation)
+    func webViewManagerWebContentProcessDidTerminate(_ manager: WebViewManager)
 }
 
 // Class responsible for initializing webview for JS bridging
@@ -128,6 +129,12 @@ private final class WeakScriptMessageHandlerProxy: NSObject, WKScriptMessageHand
 extension WebViewManager: WKNavigationDelegate {
     package func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         delegate?.webViewManager(self, didFinishNavigation: navigation)
+    }
+
+    // The web content process was killed (usually by the OS under memory pressure),
+    // leaving the web view blank. The web view itself stays usable and can be reloaded.
+    package func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        delegate?.webViewManagerWebContentProcessDidTerminate(self)
     }
 }
 

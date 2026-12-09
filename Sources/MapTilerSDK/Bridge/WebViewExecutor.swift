@@ -12,6 +12,7 @@ import WebKit
 @MainActor
 protocol WebViewExecutorDelegate: AnyObject {
     func webViewExecutor(_ executor: WebViewExecutor, didFinishNavigation navigation: WKNavigation)
+    func webViewExecutorWebContentProcessDidTerminate(_ executor: WebViewExecutor)
 }
 
 // Class responsible for JS execution in WKWebView
@@ -159,5 +160,9 @@ package final class WebViewExecutor: MTCommandExecutable {
 extension WebViewExecutor: WebViewManagerDelegate {
     func webViewManager(_ manager: WebViewManager, didFinishNavigation navigation: WKNavigation) {
         delegate?.webViewExecutor(self, didFinishNavigation: navigation)
+    }
+
+    func webViewManagerWebContentProcessDidTerminate(_ manager: WebViewManager) {
+        delegate?.webViewExecutorWebContentProcessDidTerminate(self)
     }
 }

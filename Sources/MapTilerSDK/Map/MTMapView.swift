@@ -92,6 +92,10 @@ open class MTMapView: UIView, Sendable {
 
     private var webViewExecutor: WebViewExecutor?
 
+    // Web content process terminations since the map was last ready, used to stop reloading in a crash loop.
+    private var webContentProcessTerminationCount = 0
+    private static let maxWebContentProcessRecoveries = 3
+
     /// Initializes the map with the frame.
     override public init(frame: CGRect) {
         super.init(frame: frame)
@@ -208,6 +212,26 @@ extension MTMapView {
         if let webView = webViewExecutor?.getWebView() {
             webView.reload()
         }
+    }
+
+    // Reloads the map after its web content process was terminated. The map is initialized again
+    // from the current options and style, and `mapViewDidInitialize` fires once it is ready,
+    // so content added on initialization is added again.
+    package func recoverFromWebContentProcessTermination() {
+        isInitialized = false
+        webContentProcessTerminationCount += 1
+
+        guard webContentProcessTerminationCount <= Self.maxWebContentProcessRecoveries else {
+            MTLogger.log(
+                "Map web content process terminated repeatedly, not reloading. Call reload() to try again.",
+                type: .criticalError
+            )
+
+            return
+        }
+
+        MTLogger.log("Map web content process terminated, reloading the map.", type: .error)
+        reload()
     }
 }
 
@@ -728,6 +752,7 @@ extension MTMapView: EventProcessorDelegate {
 
         if event == .isReady {
             isInitialized = true
+            webContentProcessTerminationCount = 0
 
             // Fetch and store session ID in MTConfig
             Task {

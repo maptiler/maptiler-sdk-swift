@@ -27,6 +27,9 @@ internal final class MTOfflineHTTPServer: @unchecked Sendable {
         return _isRunning
     }
 
+    private static let portInUseRetryCount = 3
+    private static let portInUseRetryDelay: UInt64 = 50_000_000 // 50ms
+
     private init() {}
 
     private class ContinuationWrapper: @unchecked Sendable {
@@ -77,72 +80,102 @@ internal final class MTOfflineHTTPServer: @unchecked Sendable {
         }
     }
 
+    // Updates the server state only if the event comes from the active listener,
+    // so late events from a stopped or replaced listener don't overwrite it.
+    private func setServerState(port: NWEndpoint.Port?, isRunning: Bool, ifCurrent listener: NWListener) {
+        lock.lock()
+        defer { lock.unlock() }
+        guard self.listener === listener else { return }
+        if let port = port {
+            self._port = port
+        }
+        self._isRunning = isRunning
+    }
+
     // Starts the server on the specified port.
     // The port number to listen on defaults to 18080.
+    // Falls back to any available port if the requested one is already in use.
     internal func start(port: UInt16 = 18080) async throws {
-        if let existingPort = checkIsRunning() {
+        if checkIsRunning() != nil {
             return
         }
 
-        // swiftlint:disable all
-        let actualPort = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<NWEndpoint.Port, Error>) in
+        let requestedPort = NWEndpoint.Port(rawValue: port) ?? .any
+        let actualPort: NWEndpoint.Port
+
+        do {
+            actualPort = try await startListenerRetryingIfInUse(on: requestedPort)
+        } catch NWError.posix(.EADDRINUSE) where requestedPort != .any {
+            MTLogger.log("Port \(port) is in use, falling back to any available port", type: .info)
+            actualPort = try await startListener(on: .any)
+        }
+
+        self.setServerState(port: actualPort, isRunning: true)
+    }
+
+    // A cancelled listener releases its port asynchronously, so a quick stop/start
+    // can briefly see the port as in use. Retry a few times to keep the same port.
+    private func startListenerRetryingIfInUse(on port: NWEndpoint.Port) async throws -> NWEndpoint.Port {
+        var attempt = 1
+        while true {
+            do {
+                return try await startListener(on: port)
+            } catch NWError.posix(.EADDRINUSE) where port != .any && attempt < Self.portInUseRetryCount {
+                attempt += 1
+                try await Task.sleep(nanoseconds: Self.portInUseRetryDelay)
+            }
+        }
+    }
+
+    // Starts a listener on the given port and waits until it is ready.
+    private func startListener(on port: NWEndpoint.Port) async throws -> NWEndpoint.Port {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<NWEndpoint.Port, Error>) in
             let wrapper = ContinuationWrapper(continuation)
 
-            let nwPort = NWEndpoint.Port(rawValue: port)!
-            let parameters = NWParameters.tcp
-
-            var targetPort = nwPort
-            var listener: NWListener?
-
+            let listener: NWListener
             do {
-                listener = try NWListener(using: parameters, on: targetPort)
+                listener = try NWListener(using: Self.loopbackParameters(port: port))
             } catch {
-                MTLogger.log("Port \(port) is in use, falling back to any available port", type: .info)
-                targetPort = .any
-                do {
-                    listener = try NWListener(using: parameters, on: .any)
-                } catch {
-                    wrapper.resume(throwing: error)
-                    return
-                }
-            }
-
-            guard let validListener = listener else {
-                wrapper.resume(throwing: MTError.offlineServerFailed)
+                wrapper.resume(throwing: error)
                 return
             }
 
-            validListener.stateUpdateHandler = { [weak self] state in
+            listener.stateUpdateHandler = { [weak self] state in
                 switch state {
                 case .ready:
-                    let listenerPort = validListener.port ?? .any
+                    let listenerPort = listener.port ?? .any
                     MTLogger.log("Offline server ready on port \(listenerPort.rawValue)", type: .info)
-                    self?.setServerState(port: listenerPort, isRunning: true)
+                    self?.setServerState(port: listenerPort, isRunning: true, ifCurrent: listener)
                     wrapper.resume(returning: listenerPort)
                 case .failed(let error):
                     MTLogger.log("Offline server failed: \(error)", type: .error)
-                    self?.setServerState(port: nil, isRunning: false)
+                    self?.setServerState(port: nil, isRunning: false, ifCurrent: listener)
+                    // A failed listener must be cancelled to release its resources.
+                    listener.cancel()
                     wrapper.resume(throwing: error)
                 case .cancelled:
                     MTLogger.log("Offline server cancelled", type: .info)
-                    self?.setServerState(port: nil, isRunning: false)
+                    self?.setServerState(port: nil, isRunning: false, ifCurrent: listener)
                     wrapper.resume(throwing: MTError.offlineServerFailed)
                 default:
                     break
                 }
             }
 
-            validListener.newConnectionHandler = { [weak self] connection in
+            listener.newConnectionHandler = { [weak self] connection in
                 self?.handleNewConnection(connection)
             }
 
-            self.setServerState(port: nil, isRunning: false, listener: validListener)
-            validListener.start(queue: queue)
+            self.setServerState(port: nil, isRunning: false, listener: listener)
+            listener.start(queue: queue)
         }
+    }
 
-        // swiftlint:enable all
-
-        self.setServerState(port: actualPort, isRunning: true)
+    // TCP parameters that bind the listener to 127.0.0.1 so the server is not reachable from other devices.
+    private static func loopbackParameters(port: NWEndpoint.Port) -> NWParameters {
+        let parameters = NWParameters.tcp
+        parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: port)
+        return parameters
     }
 
     // Stops the server and cancels all active connections.

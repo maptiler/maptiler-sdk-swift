@@ -36,4 +36,22 @@ struct MTScaleControlTests {
         
         #expect(command.toJS() == expectedJS)
     }
+
+    @Test func setScaleControlUnitCommand_shouldMatchJS() async throws {
+        let unit = MTUnit.nautical
+        let command = SetScaleControlUnit(unit: unit)
+        
+        let expectedJS = """
+        var controls = \(MTBridge.mapObject)._controls;
+        if (controls) {
+            for (var i = 0; i < controls.length; i++) {
+                if (controls[i] instanceof \(MTBridge.sdkObject).ScaleControl) {
+                    controls[i].setUnit('nautical');
+                }
+            }
+        }
+        """
+        
+        #expect(command.toJS() == expectedJS)
+    }
 }

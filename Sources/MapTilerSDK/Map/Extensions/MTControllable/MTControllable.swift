@@ -83,6 +83,11 @@ public protocol MTControllable {
     ///   - unit: Unit of the distance.
     func addScaleControl(id: String, position: MTMapCorner, maxWidth: Int?, unit: MTUnit?) async
 
+    /// Changes the unit of the scale control.
+    /// - Parameters:
+    ///   - unit: Unit of the distance.
+    func setScaleControlUnit(_ unit: MTUnit) async
+
     /// Checks if a control is added to the map.
     /// - Parameters:
     ///   - id: The id of the control.

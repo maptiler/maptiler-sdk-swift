@@ -200,6 +200,18 @@ extension MTMapView: MTControllable {
         )
     }
 
+    /// Changes the unit of the scale control.
+    /// - Parameters:
+    ///   - unit: Unit of the distance.
+    ///   - completionHandler: A handler block to execute when function finishes.
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func setScaleControlUnit(
+        _ unit: MTUnit,
+        completionHandler: ((Result<Void, MTError>) -> Void)? = nil
+    ) {
+        runCommand(SetScaleControlUnit(unit: unit), completion: completionHandler)
+    }
+
     /// Checks if a control is added to the map.
     /// - Parameters:
     ///   - id: The id of the control.
@@ -397,6 +409,17 @@ extension MTMapView {
                 maxWidth: maxWidth,
                 unit: unit
             ) { _ in
+                continuation.resume()
+            }
+        }
+    }
+
+    /// Changes the unit of the scale control.
+    /// - Parameters:
+    ///   - unit: Unit of the distance.
+    public func setScaleControlUnit(_ unit: MTUnit) async {
+        await withCheckedContinuation { continuation in
+            setScaleControlUnit(unit) { _ in
                 continuation.resume()
             }
         }

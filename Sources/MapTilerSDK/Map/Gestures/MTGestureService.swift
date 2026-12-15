@@ -85,6 +85,20 @@ public class MTGestureService {
         mapView.options?.setDragPanIsEnabled(true)
     }
 
+    /// Checks if drag to pan gesture is enabled.
+    /// - Parameter completionHandler: A handler block to execute when function finishes.
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func isDragPanEnabled(completionHandler: @escaping (Result<Bool, MTError>) -> Void) {
+        mapView.runCommandWithBoolReturnValue(DragPanIsEnabled(), completion: completionHandler)
+    }
+
+    /// Checks if drag to pan gesture is active.
+    /// - Parameter completionHandler: A handler block to execute when function finishes.
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func isDragPanActive(completionHandler: @escaping (Result<Bool, MTError>) -> Void) {
+        mapView.runCommandWithBoolReturnValue(DragPanIsActive(), completion: completionHandler)
+    }
+
     /// Enables pinch to rotate and zoom gesture.
     /// - Parameters:
     ///   - completionHandler: A handler block to execute when function finishes.
@@ -203,6 +217,34 @@ extension MTGestureService {
             await dragPanGesture.enable(with: options)
         } else {
             await dragPanGesture.enable()
+        }
+    }
+
+    /// Checks if drag to pan gesture is enabled.
+    public func isDragPanEnabled() async -> Bool {
+        await withCheckedContinuation { continuation in
+            isDragPanEnabled { result in
+                switch result {
+                case .success(let isEnabled):
+                    continuation.resume(returning: isEnabled)
+                case .failure:
+                    continuation.resume(returning: false)
+                }
+            }
+        }
+    }
+
+    /// Checks if drag to pan gesture is active.
+    public func isDragPanActive() async -> Bool {
+        await withCheckedContinuation { continuation in
+            isDragPanActive { result in
+                switch result {
+                case .success(let isActive):
+                    continuation.resume(returning: isActive)
+                case .failure:
+                    continuation.resume(returning: false)
+                }
+            }
         }
     }
 

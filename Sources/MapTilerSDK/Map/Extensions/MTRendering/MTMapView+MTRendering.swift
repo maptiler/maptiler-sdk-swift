@@ -143,6 +143,44 @@ extension MTMapView: MTRendering {
     ) {
         runCommand(SetRTLTextPlugin(pluginURL: pluginURL, deferred: deferred), completion: completionHandler)
     }
+
+    /// Returns the maximum number of images loaded in parallel.
+    /// - Parameter completionHandler: A handler block to execute when function finishes.
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func getMaxParallelImageRequests(
+        completionHandler: @escaping (Result<Int, MTError>) -> Void
+    ) {
+        runCommandWithDoubleReturnValue(GetMaxParallelImageRequests()) { result in
+            switch result {
+            case .success(let value):
+                completionHandler(.success(Int(value)))
+            case .failure(let error):
+                completionHandler(.failure(error))
+            }
+        }
+    }
+
+    /// Returns the status of the RTL text plugin.
+    /// - Parameter completionHandler: A handler block to execute when function finishes.
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func getRTLTextPluginStatus(
+        completionHandler: @escaping (Result<MTRTLTextPluginStatus, MTError>) -> Void
+    ) {
+        runCommandWithStringReturnValue(GetRTLTextPluginStatus()) { result in
+            switch result {
+            case .success(let value):
+                if let status = MTRTLTextPluginStatus(rawValue: value) {
+                    completionHandler(.success(status))
+                } else {
+                    completionHandler(
+                        .failure(.invalidResultType(description: "Unknown MTRTLTextPluginStatus: \(value)"))
+                    )
+                }
+            case .failure(let error):
+                completionHandler(.failure(error))
+            }
+        }
+    }
 }
 
 // Concurrency
@@ -267,6 +305,34 @@ extension MTMapView {
         await withCheckedContinuation { continuation in
             setRTLTextPlugin(pluginURL: pluginURL, deferred: deferred) { _ in
                 continuation.resume()
+            }
+        }
+    }
+
+    /// Returns the maximum number of images loaded in parallel.
+    public func getMaxParallelImageRequests() async -> Int {
+        await withCheckedContinuation { continuation in
+            getMaxParallelImageRequests { result in
+                switch result {
+                case .success(let value):
+                    continuation.resume(returning: value)
+                case .failure:
+                    continuation.resume(returning: 0)
+                }
+            }
+        }
+    }
+
+    /// Returns the status of the RTL text plugin.
+    public func getRTLTextPluginStatus() async -> MTRTLTextPluginStatus {
+        await withCheckedContinuation { continuation in
+            getRTLTextPluginStatus { result in
+                switch result {
+                case .success(let value):
+                    continuation.resume(returning: value)
+                case .failure:
+                    continuation.resume(returning: .unavailable)
+                }
             }
         }
     }

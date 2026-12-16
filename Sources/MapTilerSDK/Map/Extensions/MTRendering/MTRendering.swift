@@ -56,4 +56,10 @@ public protocol MTRendering {
     ///   - pluginURL: URL pointing to the Mapbox RTL text plugin source.
     ///   - deferred: A boolean indicating if the plugin evaluation should be deferred.
     func setRTLTextPlugin(pluginURL: String, deferred: Bool) async
+
+    /// Returns the maximum number of images loaded in parallel.
+    func getMaxParallelImageRequests() async -> Int
+
+    /// Returns the status of the RTL text plugin.
+    func getRTLTextPluginStatus() async -> MTRTLTextPluginStatus
 }

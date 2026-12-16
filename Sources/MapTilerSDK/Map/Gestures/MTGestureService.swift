@@ -99,6 +99,20 @@ public class MTGestureService {
         mapView.runCommandWithBoolReturnValue(DragPanIsActive(), completion: completionHandler)
     }
 
+    /// Checks if pinch to rotate and zoom gesture is enabled.
+    /// - Parameter completionHandler: A handler block to execute when function finishes.
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func isPinchRotateAndZoomEnabled(completionHandler: @escaping (Result<Bool, MTError>) -> Void) {
+        mapView.runCommandWithBoolReturnValue(PinchRotateAndZoomIsEnabled(), completion: completionHandler)
+    }
+
+    /// Checks if pinch to rotate and zoom gesture is active.
+    /// - Parameter completionHandler: A handler block to execute when function finishes.
+    @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
+    public func isPinchRotateAndZoomActive(completionHandler: @escaping (Result<Bool, MTError>) -> Void) {
+        mapView.runCommandWithBoolReturnValue(PinchRotateAndZoomIsActive(), completion: completionHandler)
+    }
+
     /// Enables pinch to rotate and zoom gesture.
     /// - Parameters:
     ///   - completionHandler: A handler block to execute when function finishes.
@@ -238,6 +252,34 @@ extension MTGestureService {
     public func isDragPanActive() async -> Bool {
         await withCheckedContinuation { continuation in
             isDragPanActive { result in
+                switch result {
+                case .success(let isActive):
+                    continuation.resume(returning: isActive)
+                case .failure:
+                    continuation.resume(returning: false)
+                }
+            }
+        }
+    }
+
+    /// Checks if pinch to rotate and zoom gesture is enabled.
+    public func isPinchRotateAndZoomEnabled() async -> Bool {
+        await withCheckedContinuation { continuation in
+            isPinchRotateAndZoomEnabled { result in
+                switch result {
+                case .success(let isEnabled):
+                    continuation.resume(returning: isEnabled)
+                case .failure:
+                    continuation.resume(returning: false)
+                }
+            }
+        }
+    }
+
+    /// Checks if pinch to rotate and zoom gesture is active.
+    public func isPinchRotateAndZoomActive() async -> Bool {
+        await withCheckedContinuation { continuation in
+            isPinchRotateAndZoomActive { result in
                 switch result {
                 case .success(let isActive):
                     continuation.resume(returning: isActive)

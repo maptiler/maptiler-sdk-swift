@@ -88,6 +88,16 @@ struct MTRenderingTests {
         #expect(SetRTLTextPlugin(pluginURL: "https://example.com/plugin.js", deferred: false).toJS() == expectedFalseJS)
     }
 
+    @Test func getMaxParallelImageRequestsCommand_shouldMatchJS() async throws {
+        let expectedJS = "maptilersdk.getMaxParallelImageRequests();"
+        #expect(GetMaxParallelImageRequests().toJS() == expectedJS)
+    }
+
+    @Test func getRTLTextPluginStatusCommand_shouldMatchJS() async throws {
+        let expectedJS = "maptilersdk.getRTLTextPluginStatus();"
+        #expect(GetRTLTextPluginStatus().toJS() == expectedJS)
+    }
+
     @Test func mapOptionsEncoding_includesPixelRatio() async throws {
         let pixelRatio = 1.5
         let options = MTMapOptions(pixelRatio: pixelRatio)

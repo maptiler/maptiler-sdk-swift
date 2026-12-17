@@ -21,7 +21,7 @@ package struct InitializeMap: MTCommand {
         var styleString = ""
 
         if referenceStyle.isCustom() {
-            styleString = "'\(referenceStyleName)'"
+            styleString = referenceStyleName.toJSStringLiteral()
         } else {
             let style = (
                 styleVariant != nil
@@ -42,8 +42,10 @@ package struct InitializeMap: MTCommand {
             )
         }
 
+        let key = apiKey.toJSStringLiteral()
+
         return """
-        initializeMap('\(apiKey)', \(styleString), \(optionsString), \(shouldEnableSessionLogic), \(useEuEndpoints));
+        initializeMap(\(key), \(styleString), \(optionsString), \(shouldEnableSessionLogic), \(useEuEndpoints));
         if (typeof map !== 'undefined' && map.telemetry) {
             map.telemetry.registerModule('maptiler-sdk-ios', '\(MTConfig.version)');
         }

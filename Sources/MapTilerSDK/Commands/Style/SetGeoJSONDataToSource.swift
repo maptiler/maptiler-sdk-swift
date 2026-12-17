@@ -15,6 +15,6 @@ package struct SetGeoJSONDataToSource: MTCommand {
 
     package func toJS() -> JSString {
         let b64 = Data(geoJSON.utf8).base64EncodedString()
-        return "\(MTBridge.mapObject).getSource('\(sourceId)').setData(JSON.parse(atob('\(b64)')));"
+        return "\(MTBridge.mapObject).getSource(\(sourceId.toJSStringLiteral())).setData(JSON.parse(atob('\(b64)')));"
     }
 }

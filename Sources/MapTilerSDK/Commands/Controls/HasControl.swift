@@ -13,6 +13,7 @@ package struct HasControl: MTValueCommand {
     var id: String
 
     package func toJS() -> JSString {
-        return "(window['\(id)'] !== undefined && \(MTBridge.mapObject).hasControl(window['\(id)']));"
+        let control = "window[\(id.toJSStringLiteral())]"
+        return "(\(control) !== undefined && \(MTBridge.mapObject).hasControl(\(control)));"
     }
 }

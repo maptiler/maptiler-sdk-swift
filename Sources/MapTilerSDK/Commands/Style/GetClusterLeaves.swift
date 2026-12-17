@@ -14,7 +14,7 @@ package struct GetClusterLeaves: MTValueCommand {
     var offset: Int
 
     package func toJS() -> JSString {
-        let jsSource = "\(MTBridge.mapObject).getSource('\(sourceId)')"
+        let jsSource = "\(MTBridge.mapObject).getSource(\(sourceId.toJSStringLiteral()))"
         return "JSON.stringify(await \(jsSource).getClusterLeaves(\(clusterId), \(limit), \(offset)));"
     }
 }

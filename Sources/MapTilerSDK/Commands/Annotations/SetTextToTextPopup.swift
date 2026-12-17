@@ -12,7 +12,6 @@ package struct SetTextToTextPopup: MTCommand {
     var text: String
 
     package func toJS() -> JSString {
-        let escapedText = text.replacingOccurrences(of: "'", with: "\\'")
-        return "window.\(popup.identifier).setText('\(escapedText)');"
+        return "window.\(popup.identifier).setText(\(text.toJSStringLiteral()));"
     }
 }

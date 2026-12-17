@@ -14,11 +14,11 @@ package struct RemoveControl: MTCommand {
 
     package func toJS() -> JSString {
         return """
-        if (window['\(id)'] !== undefined) {
-            if (\(MTBridge.mapObject).hasControl(window['\(id)'])) {
-                \(MTBridge.mapObject).removeControl(window['\(id)']);
+        if (window[\(id.toJSStringLiteral())] !== undefined) {
+            if (\(MTBridge.mapObject).hasControl(window[\(id.toJSStringLiteral())])) {
+                \(MTBridge.mapObject).removeControl(window[\(id.toJSStringLiteral())]);
             }
-            delete window['\(id)'];
+            delete window[\(id.toJSStringLiteral())];
         }
         """
     }

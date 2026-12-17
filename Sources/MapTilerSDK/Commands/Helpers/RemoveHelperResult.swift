@@ -14,7 +14,7 @@ package struct RemoveHelperResult: MTCommand {
     var sourceId: String
 
     package func toJS() -> JSString {
-        let layersArrayStr = "['" + layerIds.joined(separator: "','") + "']"
+        let layersArrayStr = "[" + layerIds.map { $0.toJSStringLiteral() }.joined(separator: ",") + "]"
         return """
         (() => {
             const layers = \(layersArrayStr);
@@ -24,7 +24,7 @@ package struct RemoveHelperResult: MTCommand {
                 }
             });
 
-            const sourceId = '\(sourceId)';
+            const sourceId = \(sourceId.toJSStringLiteral());
             if (sourceId && sourceId.length > 0 && \(MTBridge.mapObject).getSource(sourceId)) {
                 \(MTBridge.mapObject).removeSource(sourceId);
             }

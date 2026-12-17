@@ -36,9 +36,7 @@ package struct RemoveFeatureState: MTCommand {
     package func toJS() -> JSString {
         let featureJson = feature.toJSON() ?? "{}"
         if let k = key {
-            let escapedKey = k.replacingOccurrences(of: "\\", with: "\\\\")
-                .replacingOccurrences(of: "\"", with: "\\\"")
-            return "\(MTBridge.mapObject).removeFeatureState(\(featureJson), \"\(escapedKey)\");"
+            return "\(MTBridge.mapObject).removeFeatureState(\(featureJson), \(k.toJSStringLiteral()));"
         }
         return "\(MTBridge.mapObject).removeFeatureState(\(featureJson));"
     }

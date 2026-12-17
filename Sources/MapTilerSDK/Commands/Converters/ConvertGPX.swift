@@ -13,15 +13,9 @@ package struct ConvertGPX: MTValueCommand {
     var gpxString: String
 
     package func toJS() -> JSString {
-        let escaped = gpxString
-            .replacingOccurrences(of: "\\", with: "\\\\")
-            .replacingOccurrences(of: "'", with: "\\'")
-            .replacingOccurrences(of: "\n", with: "\\n")
-            .replacingOccurrences(of: "\r", with: "")
-
         return """
         (() => {
-            const res = \(MTBridge.sdkObject).gpx('\(escaped)');
+            const res = \(MTBridge.sdkObject).gpx(\(gpxString.toJSStringLiteral()));
             return JSON.stringify(res);
         })();
         """

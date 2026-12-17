@@ -13,6 +13,8 @@ package struct SetPaintProperty: MTCommand {
     let value: MTPropertyValue
 
     package func toJS() -> JSString {
-        return "\(MTBridge.mapObject).setPaintProperty('\(layerId)', '\(name)', \(value.toJS()));"
+        let layer = layerId.toJSStringLiteral()
+        let property = name.toJSStringLiteral()
+        return "\(MTBridge.mapObject).setPaintProperty(\(layer), \(property), \(value.toJS()));"
     }
 }

@@ -59,7 +59,7 @@ struct MTMarkerTests {
 
         let jsString = AddMarker(marker: marker).toJS()
 
-        #expect(jsString.contains("id: '\(marker.identifier)'"))
+        #expect(jsString.contains("id: \"\(marker.identifier)\""))
         #expect(jsString.contains("postDragEvent_\(marker.identifier)('drag')"))
         #expect(jsString.contains("postDragEvent_\(marker.identifier)('dragstart')"))
         #expect(jsString.contains("postDragEvent_\(marker.identifier)('dragend')"))
@@ -73,7 +73,7 @@ struct MTMarkerTests {
 
         #expect(jsString.contains("\(marker.identifier).getElement().addEventListener('click'"))
         #expect(jsString.contains("event: 'marker.click'"))
-        #expect(jsString.contains("id: '\(marker.identifier)'"))
+        #expect(jsString.contains("id: \"\(marker.identifier)\""))
     }
 
     @Test func addMarkerCommand_forwardsAttachedPopupOptions() async throws {
@@ -226,11 +226,11 @@ struct MTMarkerTests {
 
         let removeJS = RemoveMarker(marker: marker).toJS()
 
-        #expect(removeJS.contains("window['\(marker.identifier)'].remove()"))
+        #expect(removeJS.contains("window[\"\(marker.identifier)\"].remove()"))
         #expect(removeJS.contains("delete window['postDragEvent_\(marker.identifier)']"))
-        #expect(removeJS.contains("delete window['\(marker.identifier)']"))
-        #expect(removeJS.contains("window['\(popup.identifier)'].remove()"))
+        #expect(removeJS.contains("delete window[\"\(marker.identifier)\"]"))
+        #expect(removeJS.contains("window[\"\(popup.identifier)\"].remove()"))
         #expect(removeJS.contains("delete window['postPopupEvent_\(popup.identifier)']"))
-        #expect(removeJS.contains("delete window['\(popup.identifier)']"))
+        #expect(removeJS.contains("delete window[\"\(popup.identifier)\"]"))
     }
 }

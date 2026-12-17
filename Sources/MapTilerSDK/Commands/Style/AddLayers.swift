@@ -49,7 +49,7 @@ package struct AddLayers: MTCommand {
         let processed = unquoteExpressions(in: layerString)
         var js = "\(MTBridge.mapObject).addLayer(\(processed));"
         if let filter = layer.initialFilter {
-            js.append("\n \(MTBridge.mapObject).setFilter('\(layer.identifier)', \(filter.toJS()));")
+            js.append("\n \(MTBridge.mapObject).setFilter(\(layer.identifier.toJSStringLiteral()), \(filter.toJS()));")
         }
 
         return js
@@ -81,7 +81,7 @@ package struct AddLayers: MTCommand {
         let processed = unquoteExpressions(in: layerString)
         var js = "\(MTBridge.mapObject).addLayer(\(processed));"
         if let filter = layer.initialFilter {
-            js.append("\n \(MTBridge.mapObject).setFilter('\(layer.identifier)', \(filter.toJS()));")
+            js.append("\n \(MTBridge.mapObject).setFilter(\(layer.identifier.toJSStringLiteral()), \(filter.toJS()));")
         }
         return js
     }
@@ -109,7 +109,7 @@ package struct AddLayers: MTCommand {
         let processed = unquoteExpressions(in: layerString)
         var js = "\(MTBridge.mapObject).addLayer(\(processed));"
         if let filter = layer.initialFilter {
-            js.append("\n \(MTBridge.mapObject).setFilter('\(layer.identifier)', \(filter.toJS()));")
+            js.append("\n \(MTBridge.mapObject).setFilter(\(layer.identifier.toJSStringLiteral()), \(filter.toJS()));")
         }
         return js
     }
@@ -121,7 +121,7 @@ package struct AddLayers: MTCommand {
         let processed = unquoteExpressions(in: layerString)
         var js = "\(MTBridge.mapObject).addLayer(\(processed));"
         if let filter = layer.initialFilter {
-            js.append("\n \(MTBridge.mapObject).setFilter('\(layer.identifier)', \(filter.toJS()));")
+            js.append("\n \(MTBridge.mapObject).setFilter(\(layer.identifier.toJSStringLiteral()), \(filter.toJS()));")
         }
         return js
     }
@@ -133,7 +133,7 @@ package struct AddLayers: MTCommand {
         let processed = unquoteExpressions(in: layerString)
         var js = "\(MTBridge.mapObject).addLayer(\(processed));"
         if let filter = layer.initialFilter {
-            js.append("\n \(MTBridge.mapObject).setFilter('\(layer.identifier)', \(filter.toJS()));")
+            js.append("\n \(MTBridge.mapObject).setFilter(\(layer.identifier.toJSStringLiteral()), \(filter.toJS()));")
         }
         return js
     }

@@ -10,7 +10,7 @@ final class MTGetterCommandsTests: XCTestCase {
 
     func testGetFilterCommandToJS() {
         let command = GetFilter(layerId: "water")
-        XCTAssertEqual(command.toJS(), "JSON.stringify(map.getFilter('water')) ?? 'null';")
+        XCTAssertEqual(command.toJS(), "JSON.stringify(map.getFilter(\"water\")) ?? 'null';")
     }
 
     func testGetGlyphsCommandToJS() {
@@ -25,7 +25,7 @@ final class MTGetterCommandsTests: XCTestCase {
 
     func testGetLayoutPropertyCommandToJS() {
         let command = GetLayoutProperty(layerId: "water", name: "visibility")
-        XCTAssertEqual(command.toJS(), "JSON.stringify(map.getLayoutProperty('water', 'visibility')) ?? 'null';")
+        XCTAssertEqual(command.toJS(), "JSON.stringify(map.getLayoutProperty(\"water\", \"visibility\")) ?? 'null';")
     }
 
     func testGetLightCommandToJS() {
@@ -35,7 +35,7 @@ final class MTGetterCommandsTests: XCTestCase {
 
     func testGetPaintPropertyCommandToJS() {
         let command = GetPaintProperty(layerId: "water", name: "fill-color")
-        XCTAssertEqual(command.toJS(), "JSON.stringify(map.getPaintProperty('water', 'fill-color')) ?? 'null';")
+        XCTAssertEqual(command.toJS(), "JSON.stringify(map.getPaintProperty(\"water\", \"fill-color\")) ?? 'null';")
     }
 
     func testGetSkyCommandToJS() {
@@ -45,8 +45,8 @@ final class MTGetterCommandsTests: XCTestCase {
 
     func testGetSourceCommandToJS() {
         let command = GetSource(id: "my-source")
-        let expected = "JSON.stringify(map.getSource('my-source') ? "
-            + "map.getSource('my-source').serialize() : null) ?? 'null';"
+        let expected = "JSON.stringify(map.getSource(\"my-source\") ? "
+            + "map.getSource(\"my-source\").serialize() : null) ?? 'null';"
         XCTAssertEqual(command.toJS(), expected)
     }
 

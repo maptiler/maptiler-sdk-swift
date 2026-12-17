@@ -35,6 +35,7 @@ package struct QuerySourceFeatures: MTValueCommand {
             }
         }
 
-        return "JSON.stringify(\(MTBridge.mapObject).querySourceFeatures(\"\(sourceId)\", \(optionsJson)));"
+        let source = sourceId.toJSStringLiteral()
+        return "JSON.stringify(\(MTBridge.mapObject).querySourceFeatures(\(source), \(optionsJson)));"
     }
 }

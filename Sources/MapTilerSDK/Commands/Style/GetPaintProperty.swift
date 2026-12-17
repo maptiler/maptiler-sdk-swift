@@ -12,6 +12,8 @@ package struct GetPaintProperty: MTValueCommand {
     let name: String
 
     package func toJS() -> String {
-        return "JSON.stringify(\(MTBridge.mapObject).getPaintProperty('\(layerId)', '\(name)')) ?? 'null';"
+        let layer = layerId.toJSStringLiteral()
+        let property = name.toJSStringLiteral()
+        return "JSON.stringify(\(MTBridge.mapObject).getPaintProperty(\(layer), \(property))) ?? 'null';"
     }
 }

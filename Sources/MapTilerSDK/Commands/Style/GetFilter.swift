@@ -11,6 +11,6 @@ package struct GetFilter: MTValueCommand {
     let layerId: String
 
     package func toJS() -> String {
-        return "JSON.stringify(\(MTBridge.mapObject).getFilter('\(layerId)')) ?? 'null';"
+        return "JSON.stringify(\(MTBridge.mapObject).getFilter(\(layerId.toJSStringLiteral()))) ?? 'null';"
     }
 }

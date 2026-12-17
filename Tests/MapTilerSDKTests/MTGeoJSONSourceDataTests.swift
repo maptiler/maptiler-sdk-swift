@@ -28,7 +28,7 @@ struct MTGeoJSONSourceDataTests {
         #expect(command?.geoJSON == geoJSONStr)
         
         let base64 = Data(geoJSONStr.utf8).base64EncodedString()
-        #expect(command?.toJS() == "\(MTBridge.mapObject).getSource('data-source').setData(JSON.parse(atob('\(base64)')));")
+        #expect(command?.toJS() == "\(MTBridge.mapObject).getSource(\"data-source\").setData(JSON.parse(atob('\(base64)')));")
     }
 
     @MainActor
@@ -44,7 +44,7 @@ struct MTGeoJSONSourceDataTests {
         
         let command = executor.lastCommand as? GetDataFromSource
         #expect(command?.sourceId == "data-source")
-        #expect(command?.toJS() == "JSON.stringify(await \(MTBridge.mapObject).getSource('data-source').getData());")
+        #expect(command?.toJS() == "JSON.stringify(await \(MTBridge.mapObject).getSource(\"data-source\").getData());")
     }
 
     @MainActor
@@ -69,7 +69,7 @@ struct MTGeoJSONSourceDataTests {
         let removeJSON = "[\"feature1\",123]"
         
         let js = command?.toJS()
-        #expect(js?.contains("\(MTBridge.mapObject).getSource('data-source').updateData({") == true)
+        #expect(js?.contains("\(MTBridge.mapObject).getSource(\"data-source\").updateData({") == true)
         #expect(js?.contains("add: JSON.parse(atob('\(addBase64)'))") == true)
         #expect(js?.contains("remove: \(removeJSON)") == true)
     }

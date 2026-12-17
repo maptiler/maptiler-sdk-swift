@@ -26,7 +26,7 @@ struct MTGeoJSONSourceClusterTests {
         let command = executor.lastCommand as? GetClusterExpansionZoom
         #expect(command?.sourceId == "cluster-source")
         #expect(command?.clusterId == 42)
-        #expect(command?.toJS() == "await \(MTBridge.mapObject).getSource('cluster-source').getClusterExpansionZoom(42);")
+        #expect(command?.toJS() == "await \(MTBridge.mapObject).getSource(\"cluster-source\").getClusterExpansionZoom(42);")
         
         let completionResult = await withCheckedContinuation { continuation in
             source.getClusterExpansionZoom(clusterId: 42, in: mapView) { outcome in
@@ -56,7 +56,7 @@ struct MTGeoJSONSourceClusterTests {
         let command = executor.lastCommand as? GetClusterChildren
         #expect(command?.sourceId == "cluster-source")
         #expect(command?.clusterId == 42)
-        #expect(command?.toJS() == "JSON.stringify(await \(MTBridge.mapObject).getSource('cluster-source').getClusterChildren(42));")
+        #expect(command?.toJS() == "JSON.stringify(await \(MTBridge.mapObject).getSource(\"cluster-source\").getClusterChildren(42));")
     }
 
     @MainActor
@@ -75,7 +75,7 @@ struct MTGeoJSONSourceClusterTests {
         #expect(command?.clusterId == 42)
         #expect(command?.limit == 10)
         #expect(command?.offset == 5)
-        #expect(command?.toJS() == "JSON.stringify(await \(MTBridge.mapObject).getSource('cluster-source').getClusterLeaves(42, 10, 5));")
+        #expect(command?.toJS() == "JSON.stringify(await \(MTBridge.mapObject).getSource(\"cluster-source\").getClusterLeaves(42, 10, 5));")
     }
 
     @MainActor

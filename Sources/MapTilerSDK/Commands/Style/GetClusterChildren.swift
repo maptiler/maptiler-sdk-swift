@@ -12,6 +12,7 @@ package struct GetClusterChildren: MTValueCommand {
     var clusterId: Int
 
     package func toJS() -> JSString {
-        "JSON.stringify(await \(MTBridge.mapObject).getSource('\(sourceId)').getClusterChildren(\(clusterId)));"
+        let sourceRef = "\(MTBridge.mapObject).getSource(\(sourceId.toJSStringLiteral()))"
+        return "JSON.stringify(await \(sourceRef).getClusterChildren(\(clusterId)));"
     }
 }

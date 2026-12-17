@@ -15,8 +15,8 @@ package struct AddTerrainControl: MTCommand {
 
     package func toJS() -> JSString {
         return """
-        window['\(id)'] = new \(MTBridge.sdkObject).MaptilerTerrainControl();
-        \(MTBridge.mapObject).addControl(window['\(id)'], '\(position.rawValue)');
+        window[\(id.toJSStringLiteral())] = new \(MTBridge.sdkObject).MaptilerTerrainControl();
+        \(MTBridge.mapObject).addControl(window[\(id.toJSStringLiteral())], '\(position.rawValue)');
         """
     }
 }

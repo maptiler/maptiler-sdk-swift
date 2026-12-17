@@ -32,7 +32,7 @@ struct MTVideoSourceCommandsTests {
         let command = SeekVideoSource(source: source, seconds: 12.5)
         let js = command.toJS()
 
-        #expect(js.contains("const src = \(MTBridge.mapObject).getSource('test-video-source');"))
+        #expect(js.contains("const src = \(MTBridge.mapObject).getSource(\"test-video-source\");"))
         #expect(js.contains("if (src && typeof src.seek === 'function') {"))
         #expect(js.contains("src.seek(12.5);"))
     }

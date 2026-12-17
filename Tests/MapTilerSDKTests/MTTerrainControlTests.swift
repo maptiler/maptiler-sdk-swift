@@ -16,8 +16,8 @@ struct MTTerrainControlTests {
         let command = AddTerrainControl(id: "test-id", position: position)
         
         let expectedJS = """
-        window['test-id'] = new \(MTBridge.sdkObject).MaptilerTerrainControl();
-        \(MTBridge.mapObject).addControl(window['test-id'], 'bottom-left');
+        window["test-id"] = new \(MTBridge.sdkObject).MaptilerTerrainControl();
+        \(MTBridge.mapObject).addControl(window["test-id"], 'bottom-left');
         """
         #expect(command.toJS() == expectedJS)
     }

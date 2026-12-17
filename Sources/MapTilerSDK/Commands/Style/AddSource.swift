@@ -33,18 +33,18 @@ package struct AddSource: MTCommand {
     private func handleMTRasterTileSource(_ source: MTRasterTileSource) -> JSString {
         var data: JSString = ""
         if let dataUrl = source.url {
-            data = "url: '\(dataUrl.absoluteString)'"
+            data = "url: \(dataUrl.absoluteString.toJSStringLiteral())"
         } else if let tiles = source.tiles {
-            data = "tiles: \(tiles.map { $0.absoluteString.removingPercentEncoding ?? "" })"
+            data = "tiles: \(tiles.map { $0.absoluteString.removingPercentEncoding ?? "" }.toJSArrayLiteral())"
         }
 
         var attributionString: JSString = ""
         if let attr = source.attribution, !attr.isEmpty {
-            attributionString = "attribution: '\(attr)'"
+            attributionString = "attribution: \(attr.toJSStringLiteral())"
         }
 
         return """
-        \(MTBridge.mapObject).addSource('\(source.identifier)', {
+        \(MTBridge.mapObject).addSource(\(source.identifier.toJSStringLiteral()), {
             type: '\(source.type.rawValue)',
             minzoom: \(source.minZoom),
             maxzoom: \(source.maxZoom),
@@ -60,18 +60,18 @@ package struct AddSource: MTCommand {
     private func handleMTRasterDEMSource(_ source: MTRasterDEMSource) -> JSString {
         var data: JSString = ""
         if let dataUrl = source.url {
-            data = "url: '\(dataUrl.absoluteString)'"
+            data = "url: \(dataUrl.absoluteString.toJSStringLiteral())"
         } else if let tiles = source.tiles {
-            data = "tiles: \(tiles.map { $0.absoluteString.removingPercentEncoding ?? "" })"
+            data = "tiles: \(tiles.map { $0.absoluteString.removingPercentEncoding ?? "" }.toJSArrayLiteral())"
         }
 
         var attributionString: JSString = ""
         if let attr = source.attribution, !attr.isEmpty {
-            attributionString = "attribution: '\(attr)'"
+            attributionString = "attribution: \(attr.toJSStringLiteral())"
         }
 
         return """
-        \(MTBridge.mapObject).addSource('\(source.identifier)', {
+        \(MTBridge.mapObject).addSource(\(source.identifier.toJSStringLiteral()), {
             type: '\(source.type.rawValue)',
             minzoom: \(source.minZoom),
             maxzoom: \(source.maxZoom),
@@ -87,18 +87,18 @@ package struct AddSource: MTCommand {
     private func handleMTVectorTileSource(_ source: MTVectorTileSource) -> JSString {
         var data: JSString = ""
         if let dataUrl = source.url {
-            data = "url: '\(dataUrl.absoluteString)'"
+            data = "url: \(dataUrl.absoluteString.toJSStringLiteral())"
         } else if let tiles = source.tiles {
-            data = "tiles: \(tiles.map { $0.absoluteString.removingPercentEncoding ?? "" })"
+            data = "tiles: \(tiles.map { $0.absoluteString.removingPercentEncoding ?? "" }.toJSArrayLiteral())"
         }
 
         var attributionString: JSString = ""
-        if source.attribution != nil {
-            attributionString = "attribution: '\(attributionString)'"
+        if let attr = source.attribution, !attr.isEmpty {
+            attributionString = "attribution: \(attr.toJSStringLiteral())"
         }
 
         return """
-        \(MTBridge.mapObject).addSource('\(source.identifier)', {
+        \(MTBridge.mapObject).addSource(\(source.identifier.toJSStringLiteral()), {
             type: '\(source.type.rawValue)',
             minzoom: \(source.minZoom),
             maxzoom: \(source.maxZoom),
@@ -123,26 +123,26 @@ package struct AddSource: MTCommand {
             jsSourceString = replaceDataString(sourceString: sourceString)
         }
 
-        return "\(MTBridge.mapObject).addSource('\(source.identifier)', \(jsSourceString));"
+        return "\(MTBridge.mapObject).addSource(\(source.identifier.toJSStringLiteral()), \(jsSourceString));"
     }
 
     private func handleImageSource(_ source: MTImageSource) -> JSString {
         guard let url = source.url else { return emptyReturnValue }
         let coords = source.coordinates.map { [$0.longitude, $0.latitude] }
         return """
-        \(MTBridge.mapObject).addSource('\(source.identifier)', {
+        \(MTBridge.mapObject).addSource(\(source.identifier.toJSStringLiteral()), {
             type: '\(source.type.rawValue)',
-            url: '\(url.absoluteString)',
+            url: \(url.absoluteString.toJSStringLiteral()),
             coordinates: \(coords)
         });
         """
     }
 
     private func handleVideoSource(_ source: MTVideoSource) -> JSString {
-        let urls = source.urls.map { $0.absoluteString }
+        let urls = source.urls.map { $0.absoluteString }.toJSArrayLiteral()
         let coords = source.coordinates.map { [$0.longitude, $0.latitude] }
         return """
-        \(MTBridge.mapObject).addSource('\(source.identifier)', {
+        \(MTBridge.mapObject).addSource(\(source.identifier.toJSStringLiteral()), {
             type: '\(source.type.rawValue)',
             urls: \(urls),
             coordinates: \(coords)

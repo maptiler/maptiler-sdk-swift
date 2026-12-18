@@ -17,7 +17,7 @@ package struct SetStyle: MTCommand {
         var styleString = ""
 
         if referenceStyle.isCustom() {
-            styleString = "'\(referenceStyleName)'"
+            styleString = referenceStyleName.toJSStringLiteral()
         } else {
             let style = (
                 styleVariant != nil && styleVariant != .defaultVariant

@@ -12,6 +12,6 @@ package struct GetClusterExpansionZoom: MTValueCommand {
     var clusterId: Int
 
     package func toJS() -> JSString {
-        "await \(MTBridge.mapObject).getSource('\(sourceId)').getClusterExpansionZoom(\(clusterId));"
+        "await \(MTBridge.mapObject).getSource(\(sourceId.toJSStringLiteral())).getClusterExpansionZoom(\(clusterId));"
     }
 }

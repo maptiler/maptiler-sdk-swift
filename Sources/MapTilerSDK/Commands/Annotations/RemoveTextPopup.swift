@@ -13,10 +13,10 @@ package struct RemoveTextPopup: MTCommand {
     package func toJS() -> JSString {
         return """
         (() => {
-            if (window['\(popup.identifier)']) {
-                try { window['\(popup.identifier)'].remove(); } catch (e) {}
+            if (window[\(popup.identifier.toJSStringLiteral())]) {
+                try { window[\(popup.identifier.toJSStringLiteral())].remove(); } catch (e) {}
                 delete window['postPopupEvent_\(popup.identifier)'];
-                delete window['\(popup.identifier)'];
+                delete window[\(popup.identifier.toJSStringLiteral())];
             }
             return "";
         })();

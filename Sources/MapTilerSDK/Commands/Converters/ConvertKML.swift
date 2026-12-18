@@ -13,15 +13,9 @@ package struct ConvertKML: MTValueCommand {
     var kmlString: String
 
     package func toJS() -> JSString {
-        let escaped = kmlString
-            .replacingOccurrences(of: "\\", with: "\\\\")
-            .replacingOccurrences(of: "'", with: "\\'")
-            .replacingOccurrences(of: "\n", with: "\\n")
-            .replacingOccurrences(of: "\r", with: "")
-
         return """
         (() => {
-            const res = \(MTBridge.sdkObject).kml('\(escaped)');
+            const res = \(MTBridge.sdkObject).kml(\(kmlString.toJSStringLiteral()));
             return JSON.stringify(res);
         })();
         """

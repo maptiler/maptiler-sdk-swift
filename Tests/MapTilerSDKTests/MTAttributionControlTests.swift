@@ -17,8 +17,8 @@ struct MTAttributionControlTests {
         
         let expectedJSON = "{\"compact\":true,\"customAttribution\":[\"MapTiler\",\"OpenStreetMap\"]}"
         let expectedJS = """
-        window['test-id'] = new \(MTBridge.sdkObject).AttributionControl(\(expectedJSON));
-        \(MTBridge.mapObject).addControl(window['test-id'], 'bottom-left');
+        window["test-id"] = new \(MTBridge.sdkObject).AttributionControl(\(expectedJSON));
+        \(MTBridge.mapObject).addControl(window["test-id"], 'bottom-left');
         """
         
         #expect(command.toJS() == expectedJS)
@@ -30,8 +30,8 @@ struct MTAttributionControlTests {
         
         let expectedJSON = "{}"
         let expectedJS = """
-        window['test-id2'] = new \(MTBridge.sdkObject).AttributionControl(\(expectedJSON));
-        \(MTBridge.mapObject).addControl(window['test-id2'], 'bottom-right');
+        window["test-id2"] = new \(MTBridge.sdkObject).AttributionControl(\(expectedJSON));
+        \(MTBridge.mapObject).addControl(window["test-id2"], 'bottom-right');
         """
         
         #expect(command.toJS() == expectedJS)

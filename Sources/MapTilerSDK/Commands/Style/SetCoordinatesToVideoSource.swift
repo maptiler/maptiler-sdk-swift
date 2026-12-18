@@ -14,6 +14,7 @@ package struct SetCoordinatesToVideoSource: MTCommand {
     var coordinates: [[Double]]
 
     package func toJS() -> JSString {
-        return "\(MTBridge.mapObject).getSource('\(source.identifier)').setCoordinates(\(coordinates));"
+        let sourceRef = "\(MTBridge.mapObject).getSource(\(source.identifier.toJSStringLiteral()))"
+        return "\(sourceRef).setCoordinates(\(coordinates));"
     }
 }

@@ -27,8 +27,8 @@ package struct AddNavigationControl: MTCommand {
         let json = opts.toJSON() ?? "{}"
 
         return """
-        window['\(id)'] = new \(MTBridge.sdkObject).MaptilerNavigationControl(\(json));
-        \(MTBridge.mapObject).addControl(window['\(id)'], '\(position.rawValue)');
+        window[\(id.toJSStringLiteral())] = new \(MTBridge.sdkObject).MaptilerNavigationControl(\(json));
+        \(MTBridge.mapObject).addControl(window[\(id.toJSStringLiteral())], '\(position.rawValue)');
         """
     }
 }

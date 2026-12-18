@@ -8,9 +8,9 @@ package struct MoveLayer: MTCommand {
     var beforeId: String?
 
     package func toJS() -> JSString {
-        let idString = id.toJSON() ?? "\"\(id)\""
+        let idString = id.toJSStringLiteral()
         if let beforeId = beforeId {
-            let beforeIdString = beforeId.toJSON() ?? "\"\(beforeId)\""
+            let beforeIdString = beforeId.toJSStringLiteral()
             return "\(MTBridge.mapObject).moveLayer(\(idString), \(beforeIdString));"
         } else {
             return "\(MTBridge.mapObject).moveLayer(\(idString));"

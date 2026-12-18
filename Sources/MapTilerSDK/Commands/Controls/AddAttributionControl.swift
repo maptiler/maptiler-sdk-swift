@@ -25,8 +25,8 @@ package struct AddAttributionControl: MTCommand {
         let json = opts.toJSON() ?? "{}"
 
         return """
-        window['\(id)'] = new \(MTBridge.sdkObject).AttributionControl(\(json));
-        \(MTBridge.mapObject).addControl(window['\(id)'], '\(position.rawValue)');
+        window[\(id.toJSStringLiteral())] = new \(MTBridge.sdkObject).AttributionControl(\(json));
+        \(MTBridge.mapObject).addControl(window[\(id.toJSStringLiteral())], '\(position.rawValue)');
         """
     }
 }

@@ -16,7 +16,7 @@ package struct SeekVideoSource: MTCommand {
     package func toJS() -> JSString {
         return """
         (function(){
-            const src = \(MTBridge.mapObject).getSource('\(source.identifier)');
+            const src = \(MTBridge.mapObject).getSource(\(source.identifier.toJSStringLiteral()));
             if (src && typeof src.seek === 'function') {
                 src.seek(\(seconds));
             }

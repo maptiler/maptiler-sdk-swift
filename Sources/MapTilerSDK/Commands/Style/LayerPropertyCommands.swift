@@ -29,14 +29,6 @@ package enum LayerPropertyKind: Sendable {
     }
 }
 
-/// Encodes a value as a JSON literal
-private func jsonLiteral<T: Encodable>(_ value: T) -> String {
-    guard let data = try? JSONEncoder().encode(value), let string = String(data: data, encoding: .utf8) else {
-        return "null"
-    }
-    return string
-}
-
 /// Returns the JSON encoded value of a layout or paint property, or `"null"` if the layer is missing
 /// or the property is unset.
 package struct GetLayerProperty: MTValueCommand {
@@ -45,8 +37,8 @@ package struct GetLayerProperty: MTValueCommand {
     let kind: LayerPropertyKind
 
     package func toJS() -> JSString {
-        let id = jsonLiteral(layerId)
-        let property = jsonLiteral(name)
+        let id = layerId.toJSStringLiteral()
+        let property = name.toJSStringLiteral()
 
         return "JSON.stringify((function() {"
             + " var m = \(MTBridge.mapObject);"
@@ -65,8 +57,8 @@ package struct SetPropertyForLayers: MTCommand {
     let kind: LayerPropertyKind
 
     package func toJS() -> JSString {
-        let ids = jsonLiteral(layerIds)
-        let property = jsonLiteral(name)
+        let ids = layerIds.toJSArrayLiteral()
+        let property = name.toJSStringLiteral()
 
         return "(function(ids, value) {"
             + " var m = \(MTBridge.mapObject);"

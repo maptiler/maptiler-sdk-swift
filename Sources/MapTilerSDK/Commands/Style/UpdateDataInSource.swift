@@ -25,11 +25,12 @@ package struct UpdateDataInSource: MTCommand {
         }
         if let remove = diff.remove, !remove.isEmpty {
             if let removeData = try? JSONEncoder().encode(remove),
-               let removeStr = String(data: removeData, encoding: .utf8) {
+                let removeStr = String(data: removeData, encoding: .utf8) {
                 parts.append("remove: \(removeStr)")
             }
         }
 
-        return "\(MTBridge.mapObject).getSource('\(sourceId)').updateData({\(parts.joined(separator: ","))});"
+        let sourceRef = "\(MTBridge.mapObject).getSource(\(sourceId.toJSStringLiteral()))"
+        return "\(sourceRef).updateData({\(parts.joined(separator: ","))});"
     }
 }

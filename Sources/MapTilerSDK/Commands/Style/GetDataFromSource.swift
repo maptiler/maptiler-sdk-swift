@@ -13,6 +13,6 @@ package struct GetDataFromSource: MTValueCommand {
     var sourceId: String
 
     package func toJS() -> JSString {
-        return "JSON.stringify(await \(MTBridge.mapObject).getSource('\(sourceId)').getData());"
+        return "JSON.stringify(await \(MTBridge.mapObject).getSource(\(sourceId.toJSStringLiteral())).getData());"
     }
 }

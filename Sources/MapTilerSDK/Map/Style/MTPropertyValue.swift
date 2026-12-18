@@ -23,16 +23,7 @@ public enum MTPropertyValue: Sendable {
     package func toJS() -> String {
         switch self {
         case .string(let s):
-            // Encode as a JSON string safely using JSONEncoder (supports scalar top-level values)
-            if let data = try? JSONEncoder().encode(s),
-                let str = String(data: data, encoding: .utf8) {
-                return str
-            }
-            // Fallback minimal escaping
-            let escaped = s
-                .replacingOccurrences(of: "\\", with: "\\\\")
-                .replacingOccurrences(of: "\"", with: "\\\"")
-            return "\"\(escaped)\""
+            return s.toJSStringLiteral()
         case .number(let n):
             if n.rounded(.towardZero) == n { return String(format: "%.0f", n) }
             return String(n)

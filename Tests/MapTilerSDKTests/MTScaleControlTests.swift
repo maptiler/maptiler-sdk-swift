@@ -16,8 +16,8 @@ struct MTScaleControlTests {
         let command = AddScaleControl(id: "test-id", position: position, maxWidth: nil, unit: nil)
         
         let expectedJS = """
-        window['test-id'] = new \(MTBridge.sdkObject).ScaleControl({});
-        \(MTBridge.mapObject).addControl(window['test-id'], 'bottom-left');
+        window["test-id"] = new \(MTBridge.sdkObject).ScaleControl({});
+        \(MTBridge.mapObject).addControl(window["test-id"], 'bottom-left');
         """
         #expect(command.toJS() == expectedJS)
     }
@@ -30,8 +30,8 @@ struct MTScaleControlTests {
         
         let expectedJSON = "{\"maxWidth\":200,\"unit\":\"imperial\"}"
         let expectedJS = """
-        window['test-id'] = new \(MTBridge.sdkObject).ScaleControl(\(expectedJSON));
-        \(MTBridge.mapObject).addControl(window['test-id'], 'top-right');
+        window["test-id"] = new \(MTBridge.sdkObject).ScaleControl(\(expectedJSON));
+        \(MTBridge.mapObject).addControl(window["test-id"], 'top-right');
         """
         
         #expect(command.toJS() == expectedJS)

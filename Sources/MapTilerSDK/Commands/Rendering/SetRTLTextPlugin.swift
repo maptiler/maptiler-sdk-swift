@@ -12,6 +12,6 @@ package struct SetRTLTextPlugin: MTCommand {
     var deferred: Bool
 
     package func toJS() -> JSString {
-        return "\(MTBridge.mapObject).setRTLTextPlugin('\(pluginURL)', \(deferred));"
+        return "\(MTBridge.mapObject).setRTLTextPlugin(\(pluginURL.toJSStringLiteral()), \(deferred));"
     }
 }

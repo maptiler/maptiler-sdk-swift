@@ -15,8 +15,8 @@ package struct UpdateImageInSource: MTCommand {
     var coordinates: [[Double]]
 
     package func toJS() -> JSString {
-        let sourceRef = "\(MTBridge.mapObject).getSource('\(source.identifier)')"
-        let payload = "{url: '\(url.absoluteString)', coordinates: \(coordinates)}"
+        let sourceRef = "\(MTBridge.mapObject).getSource(\(source.identifier.toJSStringLiteral()))"
+        let payload = "{url: \(url.absoluteString.toJSStringLiteral()), coordinates: \(coordinates)}"
         return "\(sourceRef).updateImage(\(payload));"
     }
 }

@@ -145,10 +145,10 @@ struct MTTextPopupTests {
         #expect(
             RemoveTextPopup(popup: popup).toJS() == """
             (() => {
-                if (window['\(popup.identifier)']) {
-                    try { window['\(popup.identifier)'].remove(); } catch (e) {}
+                if (window["\(popup.identifier)"]) {
+                    try { window["\(popup.identifier)"].remove(); } catch (e) {}
                     delete window['postPopupEvent_\(popup.identifier)'];
-                    delete window['\(popup.identifier)'];
+                    delete window["\(popup.identifier)"];
                 }
                 return "";
             })();
@@ -211,7 +211,7 @@ struct MTTextPopupTests {
         )
         #expect(
             SetTextToTextPopup(popup: popup, text: popup.text).toJS()
-                == "window.\(popup.identifier).setText('O\\'Brien');"
+                == "window.\(popup.identifier).setText(\"O'Brien\");"
         )
         #expect(
             SetCloseOnClickToTextPopup(popup: popup, isEnabled: false).toJS()

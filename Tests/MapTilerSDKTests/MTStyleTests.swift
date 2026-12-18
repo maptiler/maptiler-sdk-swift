@@ -452,7 +452,7 @@ struct MTStyleTests {
 
     @Test func setLayerZoomRangeCommand_shouldGenerateExpectedJS() async throws {
         let command = SetLayerZoomRange(layerId: "my-layer", minzoom: 2.0, maxzoom: 10.5)
-        let expectedJS = "\(MTBridge.mapObject).setLayerZoomRange('my-layer', 2.0, 10.5);"
+        let expectedJS = "\(MTBridge.mapObject).setLayerZoomRange(\"my-layer\", 2.0, 10.5);"
 
         #expect(command.toJS() == expectedJS)
     }

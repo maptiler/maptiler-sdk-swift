@@ -25,8 +25,8 @@ package struct AddScaleControl: MTCommand {
         let json = opts.toJSON() ?? "{}"
 
         return """
-        window['\(id)'] = new \(MTBridge.sdkObject).ScaleControl(\(json));
-        \(MTBridge.mapObject).addControl(window['\(id)'], '\(position.rawValue)');
+        window[\(id.toJSStringLiteral())] = new \(MTBridge.sdkObject).ScaleControl(\(json));
+        \(MTBridge.mapObject).addControl(window[\(id.toJSStringLiteral())], '\(position.rawValue)');
         """
     }
 }

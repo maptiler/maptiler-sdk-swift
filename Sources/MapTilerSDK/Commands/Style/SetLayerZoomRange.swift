@@ -13,6 +13,6 @@ package struct SetLayerZoomRange: MTCommand {
     let maxzoom: Double
 
     package func toJS() -> JSString {
-        return "\(MTBridge.mapObject).setLayerZoomRange('\(layerId)', \(minzoom), \(maxzoom));"
+        return "\(MTBridge.mapObject).setLayerZoomRange(\(layerId.toJSStringLiteral()), \(minzoom), \(maxzoom));"
     }
 }

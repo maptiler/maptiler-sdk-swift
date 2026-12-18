@@ -23,6 +23,6 @@ package struct SetClusterOptions: MTCommand {
         }
         let opts = Options(cluster: isCluster, clusterMaxZoom: clusterMaxZoom, clusterRadius: clusterRadius)
         let json = opts.toJSON() ?? "{}"
-        return "\(MTBridge.mapObject).getSource('\(sourceId)').setClusterOptions(\(json));"
+        return "\(MTBridge.mapObject).getSource(\(sourceId.toJSStringLiteral())).setClusterOptions(\(json));"
     }
 }

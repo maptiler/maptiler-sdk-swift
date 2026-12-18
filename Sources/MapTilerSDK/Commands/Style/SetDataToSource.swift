@@ -14,6 +14,7 @@ package struct SetDataToSource: MTCommand {
     var source: MTSource
 
     package func toJS() -> JSString {
-        return "\(MTBridge.mapObject).getSource('\(source.identifier)').setData('\(data)');"
+        let sourceRef = "\(MTBridge.mapObject).getSource(\(source.identifier.toJSStringLiteral()))"
+        return "\(sourceRef).setData(\(data.absoluteString.toJSStringLiteral()));"
     }
 }

@@ -99,14 +99,14 @@ package struct AddMarker: MTCommand {
             window.\(popup.identifier) = new maptilersdk.Popup(\(json));
 
             window.\(popup.identifier)
-            .setText('\(popup.text)')
+            .setText(\(popup.text.toJSStringLiteral()))
 
             // Bridge popup open/close events to Swift for marker-attached popup
             window.postPopupEvent_\(popup.identifier) = (eventName) => {
                 window.webkit.messageHandlers.mapHandler.postMessage(
                     JSON.stringify({
                         event: eventName,
-                        data: { id: '\(popup.identifier)' }
+                        data: { id: \(popup.identifier.toJSStringLiteral()) }
                     })
                 );
             };
@@ -122,7 +122,7 @@ package func markerDragEventHandlers(for marker: MTMarker) -> String {
         window.postDragEvent_\(marker.identifier) = (eventName) => {
             var markerCoord = window.\(marker.identifier).getLngLat();
             var data = {
-                id: '\(marker.identifier)',
+                id: \(marker.identifier.toJSStringLiteral()),
                 lngLat: markerCoord
             };
 
@@ -158,7 +158,7 @@ package func markerDragEventHandlers(for marker: MTMarker) -> String {
             window.webkit.messageHandlers.mapHandler.postMessage(
                 JSON.stringify({
                     event: 'marker.click',
-                    data: { id: '\(marker.identifier)' }
+                    data: { id: \(marker.identifier.toJSStringLiteral()) }
                 })
             );
         });

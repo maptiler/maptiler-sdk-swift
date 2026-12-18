@@ -14,7 +14,7 @@ package struct SetTilesToSource: MTCommand {
     var source: MTSource
 
     package func toJS() -> JSString {
-        let tiles = "\(tiles.map { $0.absoluteString.removingPercentEncoding ?? "" })"
-        return "\(MTBridge.mapObject).getSource('\(source.identifier)').setTiles(\(tiles);"
+        let tiles = tiles.map { $0.absoluteString.removingPercentEncoding ?? "" }.toJSArrayLiteral()
+        return "\(MTBridge.mapObject).getSource(\(source.identifier.toJSStringLiteral())).setTiles(\(tiles));"
     }
 }

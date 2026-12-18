@@ -13,6 +13,6 @@ package struct PauseVideoSource: MTCommand {
     var source: MTSource
 
     package func toJS() -> JSString {
-        return "\(MTBridge.mapObject).getSource('\(source.identifier)').pause();"
+        return "\(MTBridge.mapObject).getSource(\(source.identifier.toJSStringLiteral())).pause();"
     }
 }

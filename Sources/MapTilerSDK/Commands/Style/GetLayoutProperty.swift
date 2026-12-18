@@ -12,6 +12,8 @@ package struct GetLayoutProperty: MTValueCommand {
     let name: String
 
     package func toJS() -> String {
-        return "JSON.stringify(\(MTBridge.mapObject).getLayoutProperty('\(layerId)', '\(name)')) ?? 'null';"
+        let layer = layerId.toJSStringLiteral()
+        let property = name.toJSStringLiteral()
+        return "JSON.stringify(\(MTBridge.mapObject).getLayoutProperty(\(layer), \(property))) ?? 'null';"
     }
 }

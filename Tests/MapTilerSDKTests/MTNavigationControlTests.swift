@@ -27,8 +27,8 @@ struct MTNavigationControlTests {
 
         let expectedJSON = "{\"showCompass\":true,\"showZoom\":false,\"visualizePitch\":true}"
         let expectedJS = """
-        window['test-id'] = new \(MTBridge.sdkObject).MaptilerNavigationControl(\(expectedJSON));
-        \(MTBridge.mapObject).addControl(window['test-id'], 'bottom-left');
+        window["test-id"] = new \(MTBridge.sdkObject).MaptilerNavigationControl(\(expectedJSON));
+        \(MTBridge.mapObject).addControl(window["test-id"], 'bottom-left');
         """
 
         #expect(command.toJS() == expectedJS)

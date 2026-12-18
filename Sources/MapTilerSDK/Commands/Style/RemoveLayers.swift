@@ -14,7 +14,7 @@ package struct RemoveLayers: MTCommand {
         var jsString = ""
 
         for layer in layers {
-            jsString.append("\(MTBridge.mapObject).removeLayer('\(layer.identifier)');")
+            jsString.append("\(MTBridge.mapObject).removeLayer(\(layer.identifier.toJSStringLiteral()));")
         }
 
         return jsString

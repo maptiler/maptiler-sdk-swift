@@ -12,6 +12,6 @@ package struct SetFilter: MTCommand {
     let filter: MTPropertyValue
 
     package func toJS() -> JSString {
-        return "\(MTBridge.mapObject).setFilter('\(layerId)', \(filter.toJS()));"
+        return "\(MTBridge.mapObject).setFilter(\(layerId.toJSStringLiteral()), \(filter.toJS()));"
     }
 }

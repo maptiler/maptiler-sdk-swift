@@ -65,7 +65,7 @@ package struct AddTextPopup: MTCommand {
 
             window.\(popup.identifier)
             .setLngLat([\(coordinates.lng), \(coordinates.lat)])
-            .setText('\(popup.text)')
+            .setText(\(popup.text.toJSStringLiteral()))
             .addTo(\(MTBridge.mapObject));
 
             // Bridge popup open/close events to Swift
@@ -73,7 +73,7 @@ package struct AddTextPopup: MTCommand {
                 window.webkit.messageHandlers.mapHandler.postMessage(
                     JSON.stringify({
                         event: eventName,
-                        data: { id: '\(popup.identifier)' }
+                        data: { id: \(popup.identifier.toJSStringLiteral()) }
                     })
                 );
             };

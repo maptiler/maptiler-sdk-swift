@@ -14,6 +14,7 @@ package struct SetUrlToSource: MTCommand {
     var source: MTSource
 
     package func toJS() -> JSString {
-        return "\(MTBridge.mapObject).getSource('\(source.identifier)').setUrl('\(url)');"
+        let sourceRef = "\(MTBridge.mapObject).getSource(\(source.identifier.toJSStringLiteral()))"
+        return "\(sourceRef).setUrl(\(url.absoluteString.toJSStringLiteral()));"
     }
 }

@@ -36,24 +36,14 @@ package struct UpdateImage: MTCommand {
         var \(imageVariable) = new Image();
             \(imageVariable).src = 'data:image/png;base64,\(encodedImage)';
             \(imageVariable).onload = function() {
-                \(MTBridge.mapObject).updateImage(\(encodedName()), \(imageVariable));
+                \(MTBridge.mapObject).updateImage(\(name.toJSStringLiteral()), \(imageVariable));
             };
         """
     }
 
-    private func encodedName() -> String {
-        guard
-            let data = try? JSONEncoder().encode(name),
-            let string = String(data: data, encoding: .utf8)
-        else {
-            return "\(name)"
-        }
-
-        return string
-    }
-
     private func makeImageVariableName() -> String {
-        let allowedScalars = name.unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) }
+        // ASCII only: other Unicode letters/numbers are not always valid in variable names.
+        let allowedScalars = name.unicodeScalars.filter { $0.isASCII && CharacterSet.alphanumerics.contains($0) }
         let suffix = String(allowedScalars)
 
         if suffix.isEmpty {

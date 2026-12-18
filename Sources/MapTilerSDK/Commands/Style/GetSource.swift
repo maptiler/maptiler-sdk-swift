@@ -11,7 +11,7 @@ package struct GetSource: MTValueCommand {
     var id: String
 
     package func toJS() -> JSString {
-        let jsSource = "\(MTBridge.mapObject).getSource('\(id)')"
+        let jsSource = "\(MTBridge.mapObject).getSource(\(id.toJSStringLiteral()))"
         return "JSON.stringify(\(jsSource) ? \(jsSource).serialize() : null) ?? 'null';"
     }
 }

@@ -11,6 +11,6 @@ package struct IsSourceLoaded: MTValueCommand {
     var sourceId: String
 
     package func toJS() -> JSString {
-        return "\(MTBridge.mapObject).isSourceLoaded('\(sourceId)');"
+        return "\(MTBridge.mapObject).isSourceLoaded(\(sourceId.toJSStringLiteral()));"
     }
 }

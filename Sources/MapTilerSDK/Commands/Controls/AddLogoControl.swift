@@ -18,11 +18,11 @@ package struct AddLogoControl: MTCommand {
 
     package func toJS() -> JSString {
         let addLogoCommand = """
-            window['\(id)'] = new \(MTBridge.sdkObject).MaptilerLogoControl({
-                logoURL: "\(url)",
-                linkURL: "\(linkURL)"
+            window[\(id.toJSStringLiteral())] = new \(MTBridge.sdkObject).MaptilerLogoControl({
+                logoURL: \(url.absoluteString.toJSStringLiteral()),
+                linkURL: \(linkURL.absoluteString.toJSStringLiteral())
             });
-            \(MTBridge.mapObject).addControl(window['\(id)'], '\(position.rawValue)');
+            \(MTBridge.mapObject).addControl(window[\(id.toJSStringLiteral())], '\(position.rawValue)');
             """
 
         return addLogoCommand

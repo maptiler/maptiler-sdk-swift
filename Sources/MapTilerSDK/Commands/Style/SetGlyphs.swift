@@ -16,8 +16,8 @@ package struct SetGlyphs: MTCommand {
     package func toJS() -> JSString {
         let path = url.absoluteString
         let absoluteURLString = path.removingPercentEncoding ?? path
-        let stringWithOptions = "'\(absoluteURLString)',\(options.toJSON() ?? "")"
-        let parameters: JSString = options != nil ? stringWithOptions : "'\(absoluteURLString)'"
+        let stringWithOptions = "\(absoluteURLString.toJSStringLiteral()),\(options.toJSON() ?? "")"
+        let parameters: JSString = options != nil ? stringWithOptions : absoluteURLString.toJSStringLiteral()
 
         return "\(MTBridge.mapObject).setGlyphs(\(parameters));"
     }

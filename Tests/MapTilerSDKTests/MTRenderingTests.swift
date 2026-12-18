@@ -81,10 +81,10 @@ struct MTRenderingTests {
     }
 
     @Test func setRTLTextPluginCommand_shouldMatchJS() async throws {
-        let expectedJS = "\(MTBridge.mapObject).setRTLTextPlugin('https://example.com/plugin.js', true);"
+        let expectedJS = "\(MTBridge.mapObject).setRTLTextPlugin(\"https://example.com/plugin.js\", true);"
         #expect(SetRTLTextPlugin(pluginURL: "https://example.com/plugin.js", deferred: true).toJS() == expectedJS)
 
-        let expectedFalseJS = "\(MTBridge.mapObject).setRTLTextPlugin('https://example.com/plugin.js', false);"
+        let expectedFalseJS = "\(MTBridge.mapObject).setRTLTextPlugin(\"https://example.com/plugin.js\", false);"
         #expect(SetRTLTextPlugin(pluginURL: "https://example.com/plugin.js", deferred: false).toJS() == expectedFalseJS)
     }
 

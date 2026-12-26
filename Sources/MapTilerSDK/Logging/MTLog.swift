@@ -8,7 +8,7 @@
 //
 
 /// Log object used with MTLogger.
-public struct MTLog {
+public struct MTLog: Sendable {
     /// Log message.
     public var message: String
 

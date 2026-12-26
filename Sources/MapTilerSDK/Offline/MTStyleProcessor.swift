@@ -18,10 +18,14 @@ internal struct MTStyleProcessor {
     }
 
     /// Transforms the given style dictionary into an offline-ready version.
+    ///
+    /// `storedTiles` holds the zoom range and bounds of the tiles stored per source; they take precedence
+    /// over `maxZoom`.
     internal func transform(
         style: [String: Any],
         maxZoom: Int? = nil,
-        isTerrainEnabled: Bool = false
+        isTerrainEnabled: Bool = false,
+        storedTiles: [String: MTStoredTileRange] = [:]
     ) -> [String: Any] {
         let rasterId = "raster-dem"
 
@@ -31,7 +35,12 @@ internal struct MTStyleProcessor {
         rewriteGlyphs(&transformed)
 
         var purgedSourceIds = Set<String>()
-        rewriteSources(&transformed, purgedSourceIds: &purgedSourceIds, maxZoom: maxZoom)
+        rewriteSources(
+            &transformed,
+            purgedSourceIds: &purgedSourceIds,
+            maxZoom: maxZoom,
+            storedTiles: storedTiles
+        )
         rewriteLayers(&transformed, purgedSourceIds: purgedSourceIds)
 
         if isTerrainEnabled {
@@ -47,17 +56,18 @@ internal struct MTStyleProcessor {
 
             // Inject the source if it is missing (which happens if it wasn't in the original style.json)
             if sources[rasterDemId] == nil {
-                let localURL = "\(baseURL)/offline/\(packName)/tiles/\(rasterDemId)/{z}/{x}/{y}.webp"
-                var sourceObj: [String: Any] = [
+                let ext = storedTiles[rasterDemId]?.extensionName ?? "webp"
+                let localURL = "\(baseURL)/offline/\(packName)/tiles/\(rasterDemId)/{z}/{x}/{y}.\(ext)"
+                let sourceObj: [String: Any] = [
                     "type": rasterId,
                     "tiles": [localURL]
                 ]
 
-                if let mz = maxZoom {
-                    sourceObj["maxzoom"] = mz
-                }
-
-                sources[rasterDemId] = sourceObj
+                sources[rasterDemId] = applyZoomRange(
+                    to: sourceObj,
+                    maxZoom: maxZoom,
+                    storedTiles: storedTiles[rasterDemId]
+                )
                 transformed["sources"] = sources
             }
 
@@ -93,7 +103,12 @@ internal struct MTStyleProcessor {
         }
     }
 
-    private func rewriteSources(_ transformed: inout [String: Any], purgedSourceIds: inout Set<String>, maxZoom: Int?) {
+    private func rewriteSources(
+        _ transformed: inout [String: Any],
+        purgedSourceIds: inout Set<String>,
+        maxZoom: Int?,
+        storedTiles: [String: MTStoredTileRange]
+    ) {
         guard var sources = transformed["sources"] as? [String: [String: Any]] else { return }
 
         let sourcesToPurge = ["maptiler_attribution"]
@@ -102,7 +117,12 @@ internal struct MTStyleProcessor {
         }
 
         for (sourceId, source) in sources {
-            sources[sourceId] = transformSource(sourceId: sourceId, source: source, maxZoom: maxZoom)
+            sources[sourceId] = transformSource(
+                sourceId: sourceId,
+                source: source,
+                maxZoom: maxZoom,
+                storedTiles: storedTiles[sourceId]
+            )
         }
         transformed["sources"] = sources
     }
@@ -119,7 +139,12 @@ internal struct MTStyleProcessor {
         transformed["layers"] = layers
     }
 
-    private func transformSource(sourceId: String, source: [String: Any], maxZoom: Int?) -> [String: Any] {
+    private func transformSource(
+        sourceId: String,
+        source: [String: Any],
+        maxZoom: Int?,
+        storedTiles: MTStoredTileRange?
+    ) -> [String: Any] {
         var updatedSource = source
 
         // Only process vector and raster sources
@@ -134,19 +159,32 @@ internal struct MTStyleProcessor {
         // Remove scheme to ensure local XYZ storage is used correctly by the renderer
         updatedSource.removeValue(forKey: "scheme")
 
-        // Force the maxzoom property so the map engine knows it can overzoom this local source
-        if let maxZoom = maxZoom {
-            updatedSource["maxzoom"] = maxZoom
-        }
-
-        // Determine extension for the local tiles
-        let ext = determineExtension(source: source)
+        // Request tiles with the extension they are stored with; guess only when the pack has none for the source.
+        let ext = storedTiles?.extensionName ?? determineExtension(source: source)
 
         // Inject local tiles array with the 127.0.0.1 template
         updatedSource["tiles"] = [
             "\(baseURL)/offline/\(packName)/tiles/\(sourceId)/{z}/{x}/{y}.\(ext)"
         ]
 
+        return applyZoomRange(to: updatedSource, maxZoom: maxZoom, storedTiles: storedTiles)
+    }
+
+    // Limits the source to the stored tiles so the map engine overzooms them instead of requesting missing ones.
+    // Without a stored range, falls back to the pack's max zoom.
+    private func applyZoomRange(
+        to source: [String: Any],
+        maxZoom: Int?,
+        storedTiles: MTStoredTileRange?
+    ) -> [String: Any] {
+        var updatedSource = source
+        if let storedTiles {
+            updatedSource["minzoom"] = storedTiles.minZoom
+            updatedSource["maxzoom"] = storedTiles.maxZoom
+            updatedSource["bounds"] = storedTiles.bounds
+        } else if let maxZoom {
+            updatedSource["maxzoom"] = maxZoom
+        }
         return updatedSource
     }
 

@@ -8,7 +8,7 @@
 //
 
 /// Enum controlling the frame of reference for fill translate.
-public enum MTFillTranslateAnchor: String {
+public enum MTFillTranslateAnchor: String, Sendable {
     /// The fill is translated relative to the map.
     case map
 

@@ -15,12 +15,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             }
         }
 
-        static func lockOrientation(
-            _ orientation: UIInterfaceOrientationMask,
-            andRotateTo rotateOrientation: UIInterfaceOrientation
-        ) {
+        static func lockOrientationAndRotate(_ orientation: UIInterfaceOrientationMask) {
             self.lockOrientation(orientation)
-            UIDevice.current.setValue(rotateOrientation.rawValue, forKey: "orientation")
+
+            let windowScene = UIApplication.shared.connectedScenes.first { $0 is UIWindowScene } as? UIWindowScene
+            windowScene?.keyWindow?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+            windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: orientation))
         }
     }
 

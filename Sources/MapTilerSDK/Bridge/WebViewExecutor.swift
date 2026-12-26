@@ -55,7 +55,7 @@ package final class WebViewExecutor: MTCommandExecutable {
                 return
             }
 
-            MTLogger.log("Detached execution failed for \(command): \(error)", type: .error)
+            MTLogger.log("Detached execution failed for \(type(of: command)): \(error)", type: .error)
         }
     }
 
@@ -66,91 +66,45 @@ package final class WebViewExecutor: MTCommandExecutable {
         webView = nil
     }
 
-    @MainActor
+    // Must not suspend before the script is handed to WebKit: commands are issued from
+    // separate Tasks on the main actor, and dispatching each one synchronously is what
+    // keeps them reaching the web view in the order they were issued.
     package func execute(_ command: MTCommand) async throws -> MTBridgeReturnType {
         guard let webView = webView else {
             throw MTError.bridgeNotLoaded
         }
 
-        let isVerbose = await MTConfig.shared.logLevel == .debug(verbose: true)
-
-        // Prefer callAsyncJavaScript on iOS 15+; fallback to evaluateJavaScript on older versions.
+        // callAsyncJavaScript executes the string as a function body.
+        // For value-returning commands, prepend an explicit `return`.
         let js: String = command.toJS()
+        let leftTrimmed = js.drop { $0.isWhitespace || $0.isNewline }
+        let needsReturn = (command is MTValueCommand) && !leftTrimmed.hasPrefix("return ")
 
-        if #available(iOS 15.0, *) {
-            do {
-                // On iOS 15+, callAsyncJavaScript executes the string as a function body.
-                // For value-returning commands, prepend an explicit `return`.
-                let leftTrimmed = js.drop { $0.isWhitespace || $0.isNewline }
-                let needsReturn = (command is MTValueCommand) && !leftTrimmed.hasPrefix("return ")
+        let jsToExecute = needsReturn ? "return \(leftTrimmed)" : js
 
-                let jsToExecute = needsReturn ? "return \(leftTrimmed)" : js
-
-                let result = try await webView.callAsyncJavaScript(
-                    jsToExecute,
-                    arguments: [:],
-                    in: nil,
-                    contentWorld: .page
-                )
-                return try MTBridgeReturnType(from: result)
-            } catch {
-                logAsyncJavaScriptError(error, for: command, isVerbose: isVerbose)
-                return .unsupportedType
-            }
-        } else {
-            return try await withCheckedThrowingContinuation { continuation in
-                webView.evaluateJavaScript(js) { [weak self] result, error in
-                    if let error = error {
-                        if let error = error as? WKError,
-                            error.code != .javaScriptResultTypeIsUnsupported {
-                            if isVerbose {
-                                let commandMessage = "Bridging error occurred for \(command)"
-                                MTLogger.log(
-                                    "\(commandMessage): \(error.errorUserInfo.debugDescription)",
-                                    type: .error
-                                )
-                            }
-                            if let reason = error.errorUserInfo[self?.exceptionKey ?? ""] as? String {
-                                let exception = MTException(code: error.code.rawValue, reason: reason)
-                                continuation.resume(throwing: MTError.exception(body: exception))
-                            } else {
-                                continuation.resume(throwing: MTError.unknown(description: "\(error)"))
-                            }
-                        } else {
-                            if isVerbose {
-                                MTLogger.log(
-                                    "\(command) completed with unsupported return type.",
-                                    type: .warning
-                                )
-                            }
-                            continuation.resume(returning: .unsupportedType)
-                        }
-                    } else {
-                        do {
-                            let parsedResult = try MTBridgeReturnType(from: result)
-                            continuation.resume(returning: parsedResult)
-                        } catch {
-                            continuation.resume(
-                                throwing: MTError.invalidResultType(
-                                    description: result.debugDescription
-                                )
-                            )
-                        }
-                    }
-                }
-            }
+        do {
+            let result = try await webView.callAsyncJavaScript(
+                jsToExecute,
+                arguments: [:],
+                in: nil,
+                contentWorld: .page
+            )
+            return try MTBridgeReturnType(from: result)
+        } catch {
+            await logAsyncJavaScriptError(error, for: command)
+            return .unsupportedType
         }
     }
 
     // JS exceptions are logged regardless of verbosity so they don't get silently
     // swallowed as an unsupported return type.
-    private func logAsyncJavaScriptError(_ error: Error, for command: MTCommand, isVerbose: Bool) {
+    private func logAsyncJavaScriptError(_ error: Error, for command: MTCommand) async {
         if let error = error as? WKError, error.code == .javaScriptExceptionOccurred {
             let reason = error.errorUserInfo[exceptionKey] as? String ?? "\(error)"
-            MTLogger.log("Exception occurred for: \(command): \(reason)", type: .error)
-        } else if isVerbose {
+            MTLogger.log("Exception occurred for: \(type(of: command)): \(reason)", type: .error)
+        } else if await MTConfig.shared.logLevel == .debug(verbose: true) {
             MTLogger.log(
-                "Bridging error occurred for: \(command): \(error)",
+                "Bridging error occurred for: \(type(of: command)): \(error)",
                 type: .warning
             )
         }

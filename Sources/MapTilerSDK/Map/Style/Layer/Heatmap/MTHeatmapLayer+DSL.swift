@@ -32,7 +32,11 @@ extension MTHeatmapLayer {
             layer.filterExpression = self.filterExpression
             layer.initialFilter = self.initialFilter
 
-            try await mapView.style?.addLayer(layer)
+            do {
+                try await mapView.style?.addLayer(layer)
+            } catch {
+                MTLogger.log("Failed to add layer \(layer.identifier): \(error)", type: .error)
+            }
         }
     }
 }

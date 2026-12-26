@@ -71,6 +71,7 @@ internal class MTLocalPlanner: MTOfflinePlanner {
         )
 
         let styleResource = metadata.styleURL
+            .map(MTURLNormalizer.removingCredentials(from:))
             .flatMap(URL.init(string:))
             .map { MTMapResource(url: $0, destinationPath: "style.json") }
 

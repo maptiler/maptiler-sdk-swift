@@ -19,6 +19,7 @@ internal struct MTURLNormalizer {
 
     // Normalizes a URL by ensuring it uses the HTTPS scheme, points to the correct MapTiler API host,
     // and includes the provided API key as a query parameter if it isn't already present.
+    // URLs of other hosts are returned unchanged, so the API key and session id are never sent to them.
     internal static func normalize(url: URL, apiKey: String, sessionId: String? = nil) -> URL {
         guard var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
             return url
@@ -43,6 +44,10 @@ internal struct MTURLNormalizer {
             components.path = newPath
         }
 
+        guard let host = components.host, isMapTilerHost(host) else {
+            return url
+        }
+
         // Ensure query parameter "key" is present
         var queryItems = components.queryItems ?? []
         if !queryItems.contains(where: { $0.name == "key" }) {
@@ -57,5 +62,38 @@ internal struct MTURLNormalizer {
         components.queryItems = queryItems
 
         return components.url ?? url
+    }
+
+    // Removes the API key and session id from a MapTiler URL or URL template, so it can be stored on disk.
+    // They are added back by `normalize(url:)` when the URL is requested.
+    internal static func removingCredentials(from urlString: String) -> String {
+        guard urlString.hasPrefix("maptiler://") || host(of: urlString).map(isMapTilerHost) == true else {
+            return urlString
+        }
+
+        let parts = urlString.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false)
+        guard parts.count == 2 else {
+            return urlString
+        }
+
+        let query = parts[1].split(separator: "&").filter { !$0.hasPrefix("key=") && !$0.hasPrefix("mtsid=") }
+        return query.isEmpty ? String(parts[0]) : "\(parts[0])?\(query.joined(separator: "&"))"
+    }
+
+    internal static func isMapTilerHost(_ host: String) -> Bool {
+        let host = host.lowercased()
+        let domains = ["maptiler.com", "maptiler.eu"]
+        return host == MTConfig.shared.apiHost
+            || domains.contains { host == $0 || host.hasSuffix(".\($0)") }
+    }
+
+    // The host of a URL string, also for URL templates that `URL` cannot parse (e.g. containing `{z}`).
+    private static func host(of urlString: String) -> String? {
+        guard let schemeEnd = urlString.range(of: "://") else {
+            return nil
+        }
+        let authority = urlString[schemeEnd.upperBound...].prefix { $0 != "/" && $0 != "?" && $0 != "#" }
+        let hostAndPort = authority.split(separator: "@").last ?? authority[...]
+        return hostAndPort.split(separator: ":").first.map(String.init)
     }
 }

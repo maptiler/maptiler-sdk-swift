@@ -25,9 +25,14 @@ internal class MTOfflineBackgroundManager: NSObject, URLSessionDownloadDelegate,
     // Tracking completion handlers per pack
     private var appDelegateCompletionHandler: (() -> Void)?
 
+    // Packs with a failed resource in the current run. Accessed on `queue`. Persisted, because iOS relaunches
+    // the app to finish background downloads, and a failure seen by an earlier launch must keep the pack failed.
+    private var failedPackIds = Set<String>()
+
     private override init() {
         super.init()
         loadMappings()
+        loadFailedPackIds()
 
         let identifier = "com.maptiler.sdk.offline.backgroundSession"
         let config = URLSessionConfiguration.background(withIdentifier: identifier)
@@ -44,7 +49,11 @@ internal class MTOfflineBackgroundManager: NSObject, URLSessionDownloadDelegate,
     }
 
     internal func enqueue(tasks: [any MTDownloadTask], for packId: String) async throws {
-        var newMappings = [Int: MTBackgroundTaskData]()
+        var enqueuedCount = 0
+        queue.sync {
+            self.failedPackIds.remove(packId)
+            self.saveFailedPackIds()
+        }
 
         for task in tasks {
             let relativePath: String
@@ -87,9 +96,11 @@ internal class MTOfflineBackgroundManager: NSObject, URLSessionDownloadDelegate,
                 self.taskMappings[downloadTask.taskIdentifier] = data
             }
             downloadTask.resume()
+            enqueuedCount += 1
         }
 
-        if tasks.isEmpty {
+        // With every resource already verified on disk, no download task reports back, so complete the pack now.
+        if enqueuedCount == 0 {
             persistPackState(.completed, for: packId)
 
             DispatchQueue.main.async {
@@ -144,42 +155,51 @@ internal class MTOfflineBackgroundManager: NSObject, URLSessionDownloadDelegate,
 
             self.taskMappings = self.taskMappings.filter { $0.value.packId != packId }
             self.saveMappings()
+
+            self.failedPackIds.remove(packId)
+            self.saveFailedPackIds()
         }
     }
 
     private func reportResourceComplete(for packId: String) {
         Task {
-            session.getTasksWithCompletionHandler { _, _, downloadTasks in
-                let remainingTasks = downloadTasks.filter { task in
-                    if let mapping = self.queue.sync(execute: { self.taskMappings[task.taskIdentifier] }) {
-                        return mapping.packId == packId
-                    }
-                    return false
-                }.count
-
-                if remainingTasks == 0 {
-                    self.persistPackState(.completed, for: packId)
+            let downloadTasks = await session.allTasks
+            let remainingTasks = downloadTasks.filter { task in
+                if let mapping = self.queue.sync(execute: { self.taskMappings[task.taskIdentifier] }) {
+                    return mapping.packId == packId
                 }
+                return false
+            }.count
 
-                DispatchQueue.main.async {
+            // A pack with a failed resource stays failed; it was already reported when the resource failed.
+            let hasFailed = self.queue.sync { self.failedPackIds.contains(packId) }
+            let isCompleted = remainingTasks == 0 && !hasFailed
+            if isCompleted {
+                self.persistPackState(.completed, for: packId)
+            }
+
+            DispatchQueue.main.async {
+                NotificationCenter.default.post(
+                    name: .mtOfflineBackgroundPackProgress,
+                    object: nil,
+                    userInfo: ["packId": packId]
+                )
+                if isCompleted {
                     NotificationCenter.default.post(
-                        name: .mtOfflineBackgroundPackProgress,
+                        name: .mtOfflineBackgroundPackCompleted,
                         object: nil,
                         userInfo: ["packId": packId]
                     )
-                    if remainingTasks == 0 {
-                        NotificationCenter.default.post(
-                            name: .mtOfflineBackgroundPackCompleted,
-                            object: nil,
-                            userInfo: ["packId": packId]
-                        )
-                    }
                 }
             }
         }
     }
 
     private func reportResourceFailed(for packId: String, error: Error) {
+        queue.sync {
+            self.failedPackIds.insert(packId)
+            self.saveFailedPackIds()
+        }
         persistPackState(.failed, for: packId)
 
         DispatchQueue.main.async {
@@ -284,6 +304,32 @@ internal class MTOfflineBackgroundManager: NSObject, URLSessionDownloadDelegate,
         DispatchQueue.main.async {
             self.appDelegateCompletionHandler?()
             self.appDelegateCompletionHandler = nil
+        }
+    }
+}
+
+// MARK: - Failed Packs Persistence
+extension MTOfflineBackgroundManager {
+    private func loadFailedPackIds() {
+        guard let data = try? Data(contentsOf: MTOfflineStoragePaths.backgroundFailedPacksURL) else { return }
+        do {
+            self.failedPackIds = try JSONDecoder().decode(Set<String>.self, from: data)
+        } catch {
+            print("MapTilerSDK: Failed to load background failed packs: \(error)")
+        }
+    }
+
+    // Must be called on `queue`.
+    private func saveFailedPackIds() {
+        let url = MTOfflineStoragePaths.backgroundFailedPacksURL
+        let directory = url.deletingLastPathComponent()
+
+        do {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            let data = try JSONEncoder().encode(self.failedPackIds)
+            try data.write(to: url, options: .atomic)
+        } catch {
+            print("MapTilerSDK: Failed to save background failed packs: \(error)")
         }
     }
 }

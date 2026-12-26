@@ -62,10 +62,12 @@ public final class MTPolylineLayerHelper: MTVectorLayerHelper, @unchecked Sendab
         completionHandler: ((Result<Void, MTError>) -> Void)? = nil
     ) {
         let layersToRemove = [result.polylineLayerId, result.polylineOutlineLayerId].compactMap { $0 }
-        style.mapView.runCommand(
-            RemoveHelperResult(layerIds: layersToRemove, sourceId: result.polylineSourceId),
-            completion: completionHandler
-        )
+        style.withMapView(completionHandler) { mapView in
+            mapView.runCommand(
+                RemoveHelperResult(layerIds: layersToRemove, sourceId: result.polylineSourceId),
+                completion: completionHandler
+            )
+        }
     }
 
     /// Removes the layers and source created by the `addPolyline` helper

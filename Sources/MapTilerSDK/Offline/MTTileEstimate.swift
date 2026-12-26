@@ -10,7 +10,7 @@
 import Foundation
 
 /// An estimate for an offline tile download.
-public struct MTTileEstimate {
+public struct MTTileEstimate: Sendable {
     /// Statistics for the download.
     public let stats: MTPackStats
 

@@ -8,7 +8,7 @@
 //
 
 /// Controls the scaling behavior of the circle when the map is pitched.
-public enum MTCirclePitchScale: String {
+public enum MTCirclePitchScale: String, Sendable {
     case map
     case viewport
 }

@@ -38,7 +38,7 @@ public actor MTConfig {
         return baseUA
     }
 
-    nonisolated(unsafe) private static let _sharedURLSession: URLSession = {
+    private static let _sharedURLSession: URLSession = {
         let configuration = URLSessionConfiguration.default
         configuration.httpAdditionalHeaders = ["User-Agent": customUserAgent]
         return URLSession(configuration: configuration)
@@ -154,6 +154,11 @@ public actor MTConfig {
             return nil
         }
 
+        return apiKey
+    }
+
+    // Used by the logger to redact the key, so it must not log a missing key itself.
+    package var apiKeyForRedaction: String? {
         return apiKey
     }
 

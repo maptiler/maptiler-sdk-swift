@@ -38,11 +38,24 @@ extension WebViewManager: WKScriptMessageHandler {
     }
 
     private func handleError(with message: WKScriptMessage) {
-        if let json = message.body as? String,
-            let data = json.data(using: .utf8),
-            let dict = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
-            if let msg = dict[Constants.Error.message] as? String { handleContextFailure(message: msg) }
-            if let error = dict[Constants.Error.error] as? [String: Any] { handleInvalidAPIKey(error: error) }
+        // Map errors arrive as a JSON string; window.onerror and WebGL context loss post an object.
+        let dict: [String: Any]?
+        if let json = message.body as? String, let data = json.data(using: .utf8) {
+            dict = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+        } else {
+            dict = message.body as? [String: Any]
+        }
+
+        if let error = dict?[Constants.Error.error] as? [String: Any] {
+            let errorMessage = error[Constants.Error.message] as? String ?? Constants.Error.unknown
+            MTLogger.log("Map error: \(errorMessage)", type: .error)
+            handleInvalidAPIKey(error: error)
+        } else if let error = dict?[Constants.Error.error] as? String {
+            handleContextFailure(message: error)
+        } else if let msg = dict?[Constants.Error.message] as? String {
+            if !handleContextFailure(message: msg) {
+                MTLogger.log("JavaScript error: \(msg)", type: .error)
+            }
         } else if let error = message.body as? String {
             handleContextFailure(message: error)
         }
@@ -59,10 +72,12 @@ extension WebViewManager: WKScriptMessageHandler {
         eventProcessor?.registerInvalidAPIKey()
     }
 
-    private func handleContextFailure(message: String) {
-        if message == "webglcontextlost" {
-            MTLogger.log("Context lost, consider calling reload on MTMapView", type: .criticalError)
-        }
+    @discardableResult
+    private func handleContextFailure(message: String) -> Bool {
+        guard message == "webglcontextlost" else { return false }
+
+        MTLogger.log("Context lost, consider calling reload on MTMapView", type: .criticalError)
+        return true
     }
 
     private func handleEvent(with message: WKScriptMessage) {

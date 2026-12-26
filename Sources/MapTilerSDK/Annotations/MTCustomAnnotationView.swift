@@ -128,7 +128,9 @@ open class MTCustomAnnotationView: UIView, @preconcurrency MTAnnotation {
     public func addTo(_ mapView: MTMapView, completionHandler: ((Result<Void, MTError>) -> Void)? = nil) {
         mapView.addContentDelegate(self)
 
-        mapView.project(coordinates: coordinates) { result in
+        mapView.project(coordinates: coordinates) { [weak self] result in
+            guard let self else { return }
+
             switch result {
             case .success(let point):
                 self.center = CGPoint(x: point.latitude + self.offset.x, y: point.longitude + self.offset.y)
@@ -137,9 +139,7 @@ open class MTCustomAnnotationView: UIView, @preconcurrency MTAnnotation {
                 mapView.bringSubviewToFront(self)
 
                 if mapView.options?.projection == .globe {
-                    mapView.getBounds { [weak self] boundsResult in
-                        guard let self = self else { return }
-
+                    mapView.getBounds { boundsResult in
                         switch boundsResult {
                         case .success(let bounds):
                             self.isHidden = !bounds.contains(self.coordinates)

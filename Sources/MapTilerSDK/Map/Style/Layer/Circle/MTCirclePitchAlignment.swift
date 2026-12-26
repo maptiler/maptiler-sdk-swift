@@ -8,7 +8,7 @@
 //
 
 /// Orientation of the circle when map is pitched.
-public enum MTCirclePitchAlignment: String {
+public enum MTCirclePitchAlignment: String, Sendable {
     case map
     case viewport
 }

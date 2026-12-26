@@ -8,7 +8,7 @@
 //
 
 /// Events triggered by the SDK
-public enum MTEvent: String {
+public enum MTEvent: String, Sendable {
     /// Triggered when a popup has been opened and added to the map.
     case popupDidOpen = "open"
 

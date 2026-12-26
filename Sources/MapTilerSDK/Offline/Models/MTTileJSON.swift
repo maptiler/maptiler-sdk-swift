@@ -26,6 +26,9 @@ internal struct MTTileJSON: Codable, Sendable {
     /// The size of the tiles in pixels. Default is 256.
     public let tileSize: Int
 
+    // The tile format, e.g. "pbf", "jpg", "png" or "webp".
+    internal let format: String?
+
     internal enum CodingKeys: String, CodingKey {
         case tiles
         case scheme
@@ -35,6 +38,7 @@ internal struct MTTileJSON: Codable, Sendable {
         case tileSize
         case tile_size
         case tilesize
+        case format
     }
 
     // Creates a new TileJSON instance.
@@ -44,7 +48,8 @@ internal struct MTTileJSON: Codable, Sendable {
         bounds: [Double]? = nil,
         minzoom: Int = 0,
         maxzoom: Int = 30,
-        tileSize: Int = 256
+        tileSize: Int = 256,
+        format: String? = nil
     ) {
         self.tiles = tiles
         self.scheme = scheme
@@ -52,6 +57,7 @@ internal struct MTTileJSON: Codable, Sendable {
         self.minzoom = minzoom
         self.maxzoom = maxzoom
         self.tileSize = tileSize
+        self.format = format
     }
 
     internal init(from decoder: Decoder) throws {
@@ -79,6 +85,8 @@ internal struct MTTileJSON: Codable, Sendable {
         } else {
             self.tileSize = 256
         }
+
+        self.format = try container.decodeIfPresent(String.self, forKey: .format)
     }
 
     internal func encode(to encoder: Encoder) throws {
@@ -90,6 +98,7 @@ internal struct MTTileJSON: Codable, Sendable {
         try container.encode(minzoom, forKey: .minzoom)
         try container.encode(maxzoom, forKey: .maxzoom)
         try container.encode(tileSize, forKey: .tileSize)
+        try container.encodeIfPresent(format, forKey: .format)
     }
 }
 

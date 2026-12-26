@@ -8,7 +8,7 @@
 //
 
 /// Controls the frame of reference for circle translate.
-public enum MTCircleTranslateAnchor: String {
+public enum MTCircleTranslateAnchor: String, Sendable {
     /// The circle is translated relative to the map.
     case map
 

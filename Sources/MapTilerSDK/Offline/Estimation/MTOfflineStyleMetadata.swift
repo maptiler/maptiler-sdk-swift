@@ -21,13 +21,23 @@ public struct MTOfflineSourceMetadata: Codable, Equatable, Sendable {
     public let minZoom: Int
     /// The maximum zoom level provided by the source.
     public let maxZoom: Int
+    /// The tile format declared by the source's TileJSON (`pbf`, `jpg`, `png`, `webp`), if any.
+    public let format: String?
 
-    public init(id: String, type: MTSourceType?, tileURLTemplate: String, minZoom: Int, maxZoom: Int) {
+    public init(
+        id: String,
+        type: MTSourceType?,
+        tileURLTemplate: String,
+        minZoom: Int,
+        maxZoom: Int,
+        format: String? = nil
+    ) {
         self.id = id
         self.type = type
         self.tileURLTemplate = tileURLTemplate
         self.minZoom = minZoom
         self.maxZoom = maxZoom
+        self.format = format
     }
 }
 
@@ -99,7 +109,8 @@ public struct MTOfflineStyleMetadata: Codable, Equatable, Sendable {
                 type: source.type,
                 tileURLTemplate: clean(source.tileURLTemplate),
                 minZoom: source.minZoom,
-                maxZoom: source.maxZoom
+                maxZoom: source.maxZoom,
+                format: source.format
             )
         }
 

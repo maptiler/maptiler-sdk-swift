@@ -62,10 +62,12 @@ public final class MTPolygonLayerHelper: MTVectorLayerHelper, @unchecked Sendabl
         completionHandler: ((Result<Void, MTError>) -> Void)? = nil
     ) {
         let layersToRemove = [result.polygonLayerId, result.polygonOutlineLayerId].compactMap { $0 }
-        style.mapView.runCommand(
-            RemoveHelperResult(layerIds: layersToRemove, sourceId: result.polygonSourceId),
-            completion: completionHandler
-        )
+        style.withMapView(completionHandler) { mapView in
+            mapView.runCommand(
+                RemoveHelperResult(layerIds: layersToRemove, sourceId: result.polygonSourceId),
+                completion: completionHandler
+            )
+        }
     }
 
     /// Removes the layers and source created by the `addPolygon` helper

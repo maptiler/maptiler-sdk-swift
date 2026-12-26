@@ -11,12 +11,13 @@ import Foundation
 
 // Class responsible for bridging external implementations and Swift code
 // It uses abstract executor as mediator object allowing outside executor implementations
-package final class MTBridge: @unchecked Sendable {
+@MainActor
+package final class MTBridge {
     var executor: MTCommandExecutable?
 
-    static let mapObject: JSString = "map"
-    static let sdkObject: JSString = "maptilersdk"
-    static let styleObject: JSString = "MapStyle"
+    nonisolated static let mapObject: JSString = "map"
+    nonisolated static let sdkObject: JSString = "maptilersdk"
+    nonisolated static let styleObject: JSString = "MapStyle"
 
     init(executor: MTCommandExecutable) {
         self.executor = executor

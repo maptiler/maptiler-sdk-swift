@@ -10,7 +10,7 @@
 import Foundation
 
 /// Represents a discrete tile coordinate in a map grid at a specific zoom level.
-public struct MTOfflineTile: Equatable, Hashable, CustomStringConvertible {
+public struct MTOfflineTile: Equatable, Hashable, CustomStringConvertible, Sendable {
     /// The X coordinate of the tile.
     public let x: Int
     /// The Y coordinate of the tile.

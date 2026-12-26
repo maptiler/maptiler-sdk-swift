@@ -8,7 +8,7 @@
 //
 
 /// The style spec representation of the source if the event has a dataType of source .
-public struct MTSourceData: Codable {
+public struct MTSourceData: Codable, Sendable {
     /// Type of the source.
     var type: String?
 

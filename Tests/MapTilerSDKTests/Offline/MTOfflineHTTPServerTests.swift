@@ -20,7 +20,10 @@ struct MTOfflineHTTPServerTests {
         // Start server
         try await server.start(port: 18081)
         #expect(server.isRunning)
-        #expect(server.baseURLString() == "http://127.0.0.1:18081")
+        // Served paths are prefixed with a random secret.
+        let baseURL = server.baseURLString()
+        #expect(baseURL.hasPrefix("http://127.0.0.1:18081/"))
+        #expect(baseURL.count > "http://127.0.0.1:18081/".count)
         
         // Stop server
         server.stop()
@@ -130,7 +133,7 @@ struct MTOfflineHTTPServerTests {
 
         #expect(server.isRunning)
         #expect(server.baseURLString().hasPrefix("http://127.0.0.1:"))
-        #expect(server.baseURLString() != "http://127.0.0.1:\(port)")
+        #expect(!server.baseURLString().hasPrefix("http://127.0.0.1:\(port)/"))
 
         let url = URL(string: "\(server.baseURLString())/health")!
         let (data, _) = try await URLSession.shared.data(from: url)
@@ -166,7 +169,7 @@ struct MTOfflineHTTPServerTests {
         for _ in 0..<5 {
             try await server.start(port: 18088)
             #expect(server.isRunning)
-            #expect(server.baseURLString() == "http://127.0.0.1:18088")
+            #expect(server.baseURLString().hasPrefix("http://127.0.0.1:18088/"))
             server.stop()
             #expect(!server.isRunning)
         }
@@ -181,6 +184,37 @@ struct MTOfflineHTTPServerTests {
         let url = URL(string: "\(server.baseURLString())/health")!
         let (data, _) = try await URLSession.shared.data(from: url)
         #expect(String(data: data, encoding: .utf8) == "OK")
+    }
+
+    @Test func rejectsRequestsWithoutSecretPrefix() async throws {
+        let server = MTOfflineHTTPServer.shared
+        server.stop()
+
+        try await server.start(port: 18089)
+        defer { server.stop() }
+
+        for path in ["/health", "/offline/pack/style.json", "/wrong-token/health"] {
+            let url = URL(string: "http://127.0.0.1:18089\(path)")!
+            let (_, response) = try await URLSession.shared.data(from: url)
+            #expect((response as? HTTPURLResponse)?.statusCode == 404, "\(path) must not be served")
+        }
+
+        let url = URL(string: "\(server.baseURLString())/health")!
+        let (_, response) = try await URLSession.shared.data(from: url)
+        #expect((response as? HTTPURLResponse)?.statusCode == 200)
+    }
+
+    @Test func secretPrefixChangesOnRestart() async throws {
+        let server = MTOfflineHTTPServer.shared
+        server.stop()
+
+        try await server.start(port: 18090)
+        let first = server.baseURLString()
+        server.stop()
+
+        try await server.start(port: 18090)
+        defer { server.stop() }
+        #expect(server.baseURLString() != first)
     }
 
     // Binds and listens on the given IPv4 address and port, returning the socket descriptor.

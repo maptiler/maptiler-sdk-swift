@@ -22,6 +22,10 @@ internal final class MTOfflineHTTPServer: @unchecked Sendable {
     private let router = MTOfflineRouter()
 
     private var _isRunning = false
+
+    // A random secret that prefixes every served path. It changes on each start, so other apps and web pages
+    // on the device cannot read pack files from the loopback server without knowing the current URLs.
+    private var _token = MTOfflineHTTPServer.makeToken()
     public var isRunning: Bool {
         lock.lock(); defer { lock.unlock() }
         return _isRunning
@@ -99,6 +103,8 @@ internal final class MTOfflineHTTPServer: @unchecked Sendable {
         if checkIsRunning() != nil {
             return
         }
+
+        rotateToken()
 
         let requestedPort = NWEndpoint.Port(rawValue: port) ?? .any
         let actualPort: NWEndpoint.Port
@@ -210,11 +216,16 @@ internal final class MTOfflineHTTPServer: @unchecked Sendable {
             isTerrainEnabled = manifest.metadata.isTerrainEnabled
         }
 
+        let storedTiles = MTStoredTileRange.scan(
+            tilesDirectory: url.deletingLastPathComponent().appendingPathComponent("tiles", isDirectory: true)
+        )
+
         let processor = MTStyleProcessor(baseURL: self.baseURLString(), packName: packID)
         let transformed = processor.transform(
             style: jsonObject,
             maxZoom: downloadedMaxZoom,
-            isTerrainEnabled: isTerrainEnabled
+            isTerrainEnabled: isTerrainEnabled,
+            storedTiles: storedTiles
         )
 
         if let transformedData = try? JSONSerialization.data(withJSONObject: transformed, options: []) {
@@ -237,11 +248,31 @@ internal final class MTOfflineHTTPServer: @unchecked Sendable {
 
 // MARK: - HTTP Server Logic
 extension MTOfflineHTTPServer {
-    // Returns the base URL string for the server.
+    // Returns the base URL string for the server, including the secret path prefix.
     internal func baseURLString() -> String {
         lock.lock(); defer { lock.unlock() }
         guard let port = _port else { return "" }
-        return "http://127.0.0.1:\(port.rawValue)"
+        return "http://127.0.0.1:\(port.rawValue)/\(_token)"
+    }
+
+    // Strips the secret prefix from a request target. Returns nil if the prefix is missing or wrong.
+    private func routedPath(_ target: String) -> String? {
+        lock.lock()
+        let prefix = "/\(_token)"
+        lock.unlock()
+
+        guard target.hasPrefix(prefix + "/") else { return nil }
+        return String(target.dropFirst(prefix.count))
+    }
+
+    private func rotateToken() {
+        lock.lock()
+        defer { lock.unlock() }
+        _token = Self.makeToken()
+    }
+
+    private static func makeToken() -> String {
+        UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
     }
 
     private func handleNewConnection(_ connection: NWConnection) {
@@ -304,9 +335,14 @@ extension MTOfflineHTTPServer {
         }
 
         let method = parts[0]
-        let path = (parts[1] as NSString).removingPercentEncoding ?? parts[1]
 
-        MTLogger.log("Offline server GET \(path)", type: .info)
+        // The path is percent-decoded per component by the router, so encoded separators cannot change its structure.
+        guard let path = routedPath(parts[1]) else {
+            sendResponse(statusCode: 404, body: Data("Not Found".utf8), mimeType: "text/plain", on: connection)
+            return
+        }
+
+        MTLogger.log("Offline server \(method) \(path)", type: .info)
 
         if method == "GET" {
             handleGetRequest(path: path, on: connection)

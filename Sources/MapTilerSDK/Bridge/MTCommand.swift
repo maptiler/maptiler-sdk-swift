@@ -13,6 +13,7 @@ public protocol MTCommand: Sendable {
     func toJS() -> JSString
 }
 
+@MainActor
 package protocol MTCommandExecutable {
     func execute(_ command: MTCommand) async throws -> MTBridgeReturnType
 }

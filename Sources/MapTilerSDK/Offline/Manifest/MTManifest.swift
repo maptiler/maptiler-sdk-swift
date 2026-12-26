@@ -11,8 +11,8 @@ import Foundation
 
 // Manifest v1 representing the planned offline region download.
 internal struct MTManifest: Codable, Sendable {
-    /// The format version identifier.
-    internal let version: String = "1"
+    /// The format version identifier. A `var` so decoding reads the stored value instead of the default.
+    internal var version: String = "1"
 
     /// The original inputs used to generate this manifest.
     internal let metadata: MTManifestMetadata

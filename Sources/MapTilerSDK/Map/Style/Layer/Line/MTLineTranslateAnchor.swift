@@ -8,7 +8,7 @@
 //
 
 /// Controls the frame of reference for line translate.
-public enum MTLineTranslateAnchor: String {
+public enum MTLineTranslateAnchor: String, Sendable {
     /// The line is translated relative to the map.
     case map
 

@@ -8,7 +8,7 @@
 //
 
 /// Helper to construct common filter expressions without raw strings.
-public enum MTFilter {
+public enum MTFilter: Sendable {
     /// ["has", key]
     public static func has(_ key: String) -> MTPropertyValue {
         .array([.string("has"), .string(key)])

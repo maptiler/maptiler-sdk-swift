@@ -248,7 +248,7 @@ public final class MTColorRamp: @unchecked Sendable {
 
 public extension MTColorRamp {
     /// Returns bounds of the color ramp.
-    public func getBounds(in mapView: MTMapView) async throws -> MTColorRampBounds {
+    func getBounds(in mapView: MTMapView) async throws -> MTColorRampBounds {
         let bridge = try await ensureInitialized(in: mapView)
         let result = try await bridge.execute(GetColorRampBounds(identifier: identifier))
 
@@ -264,7 +264,7 @@ public extension MTColorRamp {
     }
 
     /// Returns the color at the provided value.
-    public func getColor(
+    func getColor(
         at value: Double,
         smooth: Bool = true,
         in mapView: MTMapView
@@ -279,7 +279,7 @@ public extension MTColorRamp {
     }
 
     /// Returns the color hex string at the provided value.
-    public func getColorHex(
+    func getColorHex(
         at value: Double,
         smooth: Bool = true,
         includeAlpha: Bool = false,
@@ -304,7 +304,7 @@ public extension MTColorRamp {
     }
 
     /// Returns the color for a relative value in [0, 1].
-    public func getColorRelative(
+    func getColorRelative(
         at value: Double,
         smooth: Bool = true,
         in mapView: MTMapView
@@ -319,7 +319,7 @@ public extension MTColorRamp {
     }
 
     /// Returns raw stops backing the ramp.
-    public func getRawColorStops(in mapView: MTMapView) async throws -> [MTColorRampStop] {
+    func getRawColorStops(in mapView: MTMapView) async throws -> [MTColorRampStop] {
         let bridge = try await ensureInitialized(in: mapView)
         let result = try await bridge.execute(GetRawColorStopsFromColorRamp(identifier: identifier))
 
@@ -332,7 +332,7 @@ public extension MTColorRamp {
     }
 
     /// Clones the color ramp.
-    public func clone(in mapView: MTMapView) async throws -> MTColorRamp {
+    func clone(in mapView: MTMapView) async throws -> MTColorRamp {
         let bridge = try await ensureInitialized(in: mapView)
         let targetIdentifier = MTColorRamp.makeIdentifier()
         let result = try await bridge.execute(
@@ -349,7 +349,7 @@ public extension MTColorRamp {
     }
 
     /// Returns a ramp reversed in-place or cloned depending on the `clone` flag.
-    public func reverse(clone: Bool = true, in mapView: MTMapView) async throws -> MTColorRamp {
+    func reverse(clone: Bool = true, in mapView: MTMapView) async throws -> MTColorRamp {
         let bridge = try await ensureInitialized(in: mapView)
         let targetIdentifier = clone ? MTColorRamp.makeIdentifier() : identifier
         let result = try await bridge.execute(
@@ -372,7 +372,7 @@ public extension MTColorRamp {
     }
 
     /// Scales the ramp to the given bounds.
-    public func scale(
+    func scale(
         min: Double,
         max: Double,
         clone: Bool = true,
@@ -409,7 +409,7 @@ public extension MTColorRamp {
     }
 
     /// Replaces the stops on the ramp.
-    public func setStops(
+    func setStops(
         _ stops: [MTColorRampStop],
         clone: Bool = true,
         in mapView: MTMapView
@@ -448,7 +448,7 @@ public extension MTColorRamp {
     }
 
     /// Resamples the ramp using the provided method and sample count.
-    public func resample(
+    func resample(
         _ method: MTColorRampResampleMethod,
         samples: Int = 15,
         in mapView: MTMapView
@@ -476,7 +476,7 @@ public extension MTColorRamp {
     }
 
     /// Prepends a transparent stop at the beginning of the ramp.
-    public func transparentStart(in mapView: MTMapView) async throws -> MTColorRamp {
+    func transparentStart(in mapView: MTMapView) async throws -> MTColorRamp {
         let bridge = try await ensureInitialized(in: mapView)
         let targetIdentifier = MTColorRamp.makeIdentifier()
         let result = try await bridge.execute(
@@ -493,7 +493,7 @@ public extension MTColorRamp {
     }
 
     /// Returns true if the first stop is transparent.
-    public func hasTransparentStart(in mapView: MTMapView) async throws -> Bool {
+    func hasTransparentStart(in mapView: MTMapView) async throws -> Bool {
         let bridge = try await ensureInitialized(in: mapView)
         let result = try await bridge.execute(
             HasTransparentStartColorRamp(identifier: identifier)
@@ -509,7 +509,7 @@ public extension MTColorRamp {
     }
 
     /// Renders the ramp to a canvas strip and returns it as `UIImage`.
-    public func getCanvasStrip(
+    func getCanvasStrip(
         options: MTColorRampCanvasStripOptions = MTColorRampCanvasStripOptions(),
         in mapView: MTMapView
     ) async throws -> UIImage {
@@ -606,14 +606,14 @@ private extension MTColorRamp {
         switch creation {
         case .custom(let options):
             let json = try MTColorRamp.encodeToJSONString(options)
-            try await bridge.execute(CreateColorRamp(identifier: identifier, optionsJSON: json))
+            _ = try await bridge.execute(CreateColorRamp(identifier: identifier, optionsJSON: json))
         case .preset(let preset):
-            try await bridge.execute(
+            _ = try await bridge.execute(
                 CreateColorRampFromPreset(identifier: identifier, preset: preset.rawValue)
             )
         case .arrayDefinition(let definition):
             let json = try MTColorRamp.encodeToJSONString(definition)
-            try await bridge.execute(
+            _ = try await bridge.execute(
                 CreateColorRampFromArrayDefinition(identifier: identifier, definitionJSON: json)
             )
         }

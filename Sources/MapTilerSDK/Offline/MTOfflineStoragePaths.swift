@@ -3,8 +3,15 @@ import Foundation
 // Centralizes path resolution for offline packs.
 internal enum MTOfflineStoragePaths {
 
-    // The root offline directory: `Library/Caches/MapTilerSDK/Offline/`
-    internal static var rootDirectory: URL {
+    // The root offline directory: `Library/Application Support/MapTilerSDK/Offline/`.
+    //
+    // iOS never purges Application Support, so packs stay available when the device runs low on space.
+    // The directory is excluded from iCloud backup because packs can be downloaded again.
+    // Packs stored in `Library/Caches` by earlier SDK versions are moved here on first access.
+    internal static let rootDirectory: URL = MTOfflineStorageMigration.prepareRootDirectory()
+
+    // The root offline directory used by SDK versions up to 3.0: `Library/Caches/MapTilerSDK/Offline/`.
+    internal static var legacyRootDirectory: URL {
         let paths = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)
         return paths[0]
             .appendingPathComponent("MapTilerSDK", isDirectory: true)
@@ -16,39 +23,44 @@ internal enum MTOfflineStoragePaths {
         return rootDirectory.appendingPathComponent("background_tasks.json", isDirectory: false)
     }
 
+    // The persistent store for packs whose background download had a failed resource.
+    internal static var backgroundFailedPacksURL: URL {
+        return rootDirectory.appendingPathComponent("background_failed_packs.json", isDirectory: false)
+    }
+
     // The dedicated temporary directory for offline downloads.
     internal static var tempDirectory: URL {
         let tempDir = FileManager.default.temporaryDirectory
         return tempDir.appendingPathComponent("MTOfflineTemp", isDirectory: true)
     }
 
-    // The root directory for a specific offline pack: `Documents/MTOffline/<packID>/`
+    // The root directory for a specific offline pack: `<rootDirectory>/<packID>/`
     internal static func packDirectory(for packID: String) -> URL {
         return rootDirectory.appendingPathComponent(packID, isDirectory: true)
     }
 
-    // The manifest file path for a specific pack: `Documents/MTOffline/<packID>/manifest.json`
+    // The manifest file path for a specific pack: `<rootDirectory>/<packID>/manifest.json`
     internal static func manifestURL(for packID: String) -> URL {
         return packDirectory(for: packID).appendingPathComponent("manifest.json", isDirectory: false)
     }
 
-    // The metadata file path for a specific pack: `Documents/MTOffline/<packID>/metadata.json`
+    // The metadata file path for a specific pack: `<rootDirectory>/<packID>/metadata.json`
     internal static func metadataURL(for packID: String) -> URL {
         return packDirectory(for: packID).appendingPathComponent("metadata.json", isDirectory: false)
     }
 
-    // The index file path for a specific pack: `Documents/MTOffline/<packID>/index.json`
+    // The index file path for a specific pack: `<rootDirectory>/<packID>/index.json`
     internal static func indexURL(for packID: String) -> URL {
         return packDirectory(for: packID).appendingPathComponent("index.json", isDirectory: false)
     }
 
-    // The style file path for a specific pack: `Documents/MTOffline/<packID>/style.json`
+    // The style file path for a specific pack: `<rootDirectory>/<packID>/style.json`
     internal static func styleURL(for packID: String) -> URL {
         return packDirectory(for: packID).appendingPathComponent("style.json", isDirectory: false)
     }
 
     // The sprite file path for a specific pack.
-    // Example paths: `Documents/MTOffline/<packID>/sprite.png` or `Documents/MTOffline/<packID>/sprite@2x.json`
+    // Example paths: `<rootDirectory>/<packID>/sprite.png` or `<rootDirectory>/<packID>/sprite@2x.json`
     internal static func spriteURL(for packID: String, scale: Int = 1, isJSON: Bool = false) -> URL {
         let suffix = scale > 1 ? "@\(scale)x" : ""
         let extensionName = isJSON ? "json" : "png"
@@ -57,7 +69,7 @@ internal enum MTOfflineStoragePaths {
     }
 
     // The glyph path for a specific pack, font stack, and range:
-    // `Documents/MTOffline/<packID>/glyphs/<fontstack>/<range>.pbf`
+    // `<rootDirectory>/<packID>/glyphs/<fontstack>/<range>.pbf`
     internal static func glyphsURL(for packID: String, fontStack: String, range: String) -> URL {
         return packDirectory(for: packID)
             .appendingPathComponent("glyphs", isDirectory: true)

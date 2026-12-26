@@ -174,7 +174,11 @@ extension MTRasterTileSource {
                 attribution: self.attribution
             )
 
-            try await mapView.style?.addSource(source)
+            do {
+                try await mapView.style?.addSource(source)
+            } catch {
+                MTLogger.log("Failed to add source \(source.identifier): \(error)", type: .error)
+            }
         }
     }
 }

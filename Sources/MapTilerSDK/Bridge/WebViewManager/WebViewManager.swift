@@ -61,8 +61,19 @@ package final class WebViewManager: NSObject {
             webView = WKWebView(frame: frame, configuration: configuration)
             webView?.navigationDelegate = self
             webView?.scrollView.contentInsetAdjustmentBehavior = .never
+            enableWebInspectorIfDebugging()
 
             webView?.load(request)
+        }
+    }
+
+    // With a debug log level, the map page can be inspected in Safari (Develop menu) to see its JS console.
+    private func enableWebInspectorIfDebugging() {
+        guard #available(iOS 16.4, *) else { return }
+
+        Task { [weak self] in
+            guard case .debug = await MTConfig.shared.logLevel else { return }
+            self?.webView?.isInspectable = true
         }
     }
 

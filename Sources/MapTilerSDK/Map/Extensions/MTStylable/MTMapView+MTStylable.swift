@@ -227,7 +227,7 @@ extension MTMapView: MTStylable {
                 if jsonString == "null" {
                     completionHandler(.success([]))
                 } else if let data = jsonString.data(using: .utf8),
-                          let array = try? JSONDecoder().decode([String].self, from: data) {
+                    let array = try? JSONDecoder().decode([String].self, from: data) {
                     completionHandler(.success(array))
                 } else {
                     completionHandler(.failure(.unknown(description: "Failed to parse images list")))
@@ -429,7 +429,9 @@ extension MTMapView: MTStylable {
             let baseURL = server.baseURLString()
             let cleanBaseURL = baseURL.hasSuffix("/") ? String(baseURL.dropLast()) : baseURL
 
-            let tilesPath = "/offline/\(pid)/tiles/\(terrainId)/{z}/{x}/{y}.webp"
+            let tilesDirectory = MTOfflineStoragePaths.packDirectory(for: pid).appendingPathComponent("tiles")
+            let ext = MTStoredTileRange.storedExtension(tilesDirectory: tilesDirectory, sourceId: terrainId) ?? "webp"
+            let tilesPath = "/offline/\(pid)/tiles/\(terrainId)/{z}/{x}/{y}.\(ext)"
             let localURL = URL(string: "\(cleanBaseURL)\(tilesPath)")!
             let terrainSource = MTRasterDEMSource(identifier: terrainId, tiles: [localURL])
 
@@ -1234,7 +1236,7 @@ extension MTMapView: MTStylable {
             switch result {
             case .success(let jsonString):
                 if let data = jsonString.data(using: .utf8),
-                   let array = try? JSONDecoder().decode([String].self, from: data) {
+                    let array = try? JSONDecoder().decode([String].self, from: data) {
                     completionHandler(.success(array))
                 } else {
                     completionHandler(.failure(.unknown(description: "Failed to parse layers order")))
@@ -1275,7 +1277,7 @@ extension MTMapView: MTStylable {
                 if jsonString == "null" {
                     completionHandler(.success(nil))
                 } else if let data = jsonString.data(using: .utf8),
-                          let light = try? JSONDecoder().decode(MTLight.self, from: data) {
+                    let light = try? JSONDecoder().decode(MTLight.self, from: data) {
                     completionHandler(.success(light))
                 } else {
                     completionHandler(.failure(.unknown(description: "Failed to parse light")))
@@ -1316,7 +1318,7 @@ extension MTMapView: MTStylable {
                 if jsonString == "null" {
                     completionHandler(.success(nil))
                 } else if let data = jsonString.data(using: .utf8),
-                          let sky = try? JSONDecoder().decode(MTSky.self, from: data) {
+                    let sky = try? JSONDecoder().decode(MTSky.self, from: data) {
                     completionHandler(.success(sky))
                 } else {
                     completionHandler(.failure(.unknown(description: "Failed to parse sky")))
@@ -1377,7 +1379,7 @@ extension MTMapView: MTStylable {
                 if jsonString == "null" {
                     completionHandler(.success(nil))
                 } else if let data = jsonString.data(using: .utf8),
-                          let terrain = try? JSONDecoder().decode(MTTerrain.self, from: data) {
+                    let terrain = try? JSONDecoder().decode(MTTerrain.self, from: data) {
                     completionHandler(.success(terrain))
                 } else {
                     completionHandler(.failure(.unknown(description: "Failed to parse terrain")))
@@ -2307,7 +2309,7 @@ extension MTMapView {
             switch result {
             case .success(let jsonString):
                 if let data = jsonString.data(using: .utf8),
-                   let state = try? JSONDecoder().decode([String: MTFeatureStateValue].self, from: data) {
+                    let state = try? JSONDecoder().decode([String: MTFeatureStateValue].self, from: data) {
                     completionHandler(.success(state))
                 } else {
                     completionHandler(.success(nil))

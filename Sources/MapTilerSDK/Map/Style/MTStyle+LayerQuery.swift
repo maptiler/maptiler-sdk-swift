@@ -16,7 +16,7 @@ extension MTStyle {
     /// The result is a fresh snapshot each call; it reflects style changes and visibility toggles.
     /// - Parameter query: Optional filter. When `nil`, all layers are returned.
     public func getStyleLayers(matching query: MTLayerQuery? = nil) async throws -> [MTStyleLayerInfo] {
-        let result = try await mapView.execute(command: GetStyleLayers())
+        let result = try await requireMapView().execute(command: GetStyleLayers())
         guard case .string(let json) = result else { return [] }
 
         let layers = MTStyleLayerInfoPayload.decodeList(from: json)
@@ -142,7 +142,8 @@ extension MTStyle {
     }
 
     private func getLayerProperty(layerId: String, name: String, kind: LayerPropertyKind) async throws -> Any? {
-        let result = try await mapView.execute(command: GetLayerProperty(layerId: layerId, name: name, kind: kind))
+        let command = GetLayerProperty(layerId: layerId, name: name, kind: kind)
+        let result = try await requireMapView().execute(command: command)
         guard case .string(let json) = result, let data = json.data(using: .utf8) else { return nil }
 
         let value = try? JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed)
@@ -156,7 +157,7 @@ extension MTStyle {
         layerIds: [String]
     ) async throws {
         guard !layerIds.isEmpty else { return }
-        _ = try await mapView.execute(
+        _ = try await requireMapView().execute(
             command: SetPropertyForLayers(layerIds: layerIds, name: name, value: value, kind: kind)
         )
     }

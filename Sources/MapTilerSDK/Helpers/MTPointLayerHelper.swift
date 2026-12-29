@@ -71,10 +71,12 @@ public final class MTPointLayerHelper: MTVectorLayerHelper, @unchecked Sendable 
         completionHandler: ((Result<Void, MTError>) -> Void)? = nil
     ) {
         let layersToRemove = [result.pointLayerId, result.clusterLayerId, result.labelLayerId].compactMap { $0 }
-        style.mapView.runCommand(
-            RemoveHelperResult(layerIds: layersToRemove, sourceId: result.pointSourceId),
-            completion: completionHandler
-        )
+        style.withMapView(completionHandler) { mapView in
+            mapView.runCommand(
+                RemoveHelperResult(layerIds: layersToRemove, sourceId: result.pointSourceId),
+                completion: completionHandler
+            )
+        }
     }
 
     /// Removes the layers and source created by the `addPoint` helper

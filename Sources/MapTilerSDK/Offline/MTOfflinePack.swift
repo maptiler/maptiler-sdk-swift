@@ -29,6 +29,9 @@ public actor MTOfflinePack {
     private var lastProgressEventTime: Date = .distantPast
     private var isUsingBackground: Bool = false
 
+    // Identifies the current foreground download run, so progress updates of an earlier run are ignored.
+    private var downloadRun = 0
+
     /// The current state of the pack download.
     public private(set) var state: MTOfflinePackState = .pending {
         didSet {
@@ -158,7 +161,8 @@ public actor MTOfflinePack {
     }
 
     internal func markBackgroundDownloadCompleted() {
-        guard state != .completed, state != .canceled, state != .expired else { return }
+        // A failed pack stays failed until it is resumed, even if its remaining resources finish later.
+        guard state != .completed, state != .failed, state != .canceled, state != .expired else { return }
         state = .completed
         progress.downloadedResources = progress.totalResources
         Task {
@@ -193,8 +197,16 @@ public actor MTOfflinePack {
         }
     }
 
-    internal func updateProgress(completed: Int, skipped: Int) {
-        progress.downloadedResources += (completed + skipped)
+    // Adds finished resources to the progress. Updates of a foreground run (`run`) arrive asynchronously, so
+    // those of an earlier run, or arriving after the run finished, are ignored.
+    internal func updateProgress(completed: Int, skipped: Int, run: Int? = nil) {
+        if let run, run != downloadRun || state != .downloading {
+            return
+        }
+        progress.downloadedResources = min(
+            progress.downloadedResources + completed + skipped,
+            progress.totalResources
+        )
 
         let now = Date()
         // Throttle progress events to at most 10 per second
@@ -352,34 +364,40 @@ extension MTOfflinePack {
             try await MTOfflineBackgroundManager.shared.enqueue(tasks: tasks, for: id)
             // The background manager takes over downloading and reporting via notifications.
         } else {
+            downloadRun += 1
+            let run = downloadRun
+            await downloader.setDelegate(delegate, packId: id)
+
             do {
-                try await downloader.download(tasks, packURL: packURL) { [weak self] completed, skipped in
+                let summary = try await downloader.download(tasks, packURL: packURL) { [weak self] completed, skipped in
                     Task { [weak self] in
-                        await self?.updateProgress(completed: completed, skipped: skipped)
+                        await self?.updateProgress(completed: completed, skipped: skipped, run: run)
                     }
                 }
 
-                if !Task.isCancelled && state != .paused && state != .canceled {
-                    if progress.downloadedResources < progress.totalResources {
-                        state = .failed
-                    } else {
-                        state = .completed
-                        // Ensure UI sees 100% on completion
-                        progress.downloadedResources = progress.totalResources
-                    }
+                // The outcome comes from the summary: progress updates may still be in flight.
+                // A run that a pause and resume replaced leaves the state to the newer run.
+                if run == downloadRun && !Task.isCancelled && state != .paused && state != .canceled {
+                    let isComplete = summary.failed == 0 && summary.processed == tasks.count
+                    progress.downloadedResources = isComplete
+                        ? progress.totalResources
+                        : min(summary.processed, progress.totalResources)
 
                     if isProgressReportingEnabled {
                         delegate?.offlinePack(id, didUpdateProgress: progress)
                     }
+                    state = isComplete ? .completed : .failed
                     await syncMetadataToDisk()
                 }
             } catch is CancellationError {
-                if state != .paused {
+                if run == downloadRun && state != .paused {
                     state = .canceled
                 }
                 throw CancellationError()
             } catch {
-                state = .failed
+                if run == downloadRun && state == .downloading {
+                    state = .failed
+                }
                 throw error
             }
         }
@@ -418,7 +436,13 @@ extension MTOfflinePack {
         try await startDownload(tasks: tasks, useBackground: useBackground)
     }
 
-    /// Refreshes an expired pack, validating or updating its resources and resetting its expiration limit.
+    /// Extends the pack's expiration and downloads any resources missing from the pack.
+    ///
+    /// Tiles, glyphs and sprites already on disk are not re-downloaded, so the pack keeps its existing map data.
+    /// Only resources newly required by the current style are fetched.
+    ///
+    /// To get the latest map data, remove the pack with ``remove()``, then create a new one with
+    /// ``createPack(region:context:)`` and call ``download(useBackground:)``.
     /// - Parameter useBackground: If true, the download will be enqueued in a background URLSession.
     public func refresh(useBackground: Bool = false) async throws {
         // Reset the expiration date

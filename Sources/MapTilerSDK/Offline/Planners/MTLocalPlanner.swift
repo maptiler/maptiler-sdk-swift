@@ -70,16 +70,18 @@ internal class MTLocalPlanner: MTOfflinePlanner {
             isTerrainEnabled: definition.isTerrainEnabled
         )
 
+        let apiKey = await MTConfig.shared.getAPIKey()
         let styleResource = metadata.styleURL
+            .map { MTURLNormalizer.removingCredentials(from: $0, apiKey: apiKey) }
             .flatMap(URL.init(string:))
             .map { MTMapResource(url: $0, destinationPath: "style.json") }
 
         return MTManifest(
             metadata: manifestMetadata,
             style: styleResource,
-            tiles: plan.tileResources(),
-            glyphs: plan.glyphResources(),
-            sprites: plan.spriteResources()
+            tiles: plan.tileResources(apiKey: apiKey),
+            glyphs: plan.glyphResources(apiKey: apiKey),
+            sprites: plan.spriteResources(apiKey: apiKey)
         )
     }
 }

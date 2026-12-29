@@ -38,7 +38,7 @@ public struct MTSourceStats: Equatable, Sendable {
 }
 
 /// Statistics about an offline map pack.
-public struct MTPackStats {
+public struct MTPackStats: Sendable {
     /// Expected total size in bytes.
     ///
     /// This is a rough estimate based on average resource sizes. Real tile sizes vary widely between

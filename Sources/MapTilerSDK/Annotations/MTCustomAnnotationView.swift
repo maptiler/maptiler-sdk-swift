@@ -128,6 +128,7 @@ open class MTCustomAnnotationView: UIView, @preconcurrency MTAnnotation {
     public func addTo(_ mapView: MTMapView, completionHandler: ((Result<Void, MTError>) -> Void)? = nil) {
         mapView.addContentDelegate(self)
 
+        // Captures self strongly: until it is added as a subview, nothing else may keep the annotation alive.
         mapView.project(coordinates: coordinates) { result in
             switch result {
             case .success(let point):
@@ -137,9 +138,7 @@ open class MTCustomAnnotationView: UIView, @preconcurrency MTAnnotation {
                 mapView.bringSubviewToFront(self)
 
                 if mapView.options?.projection == .globe {
-                    mapView.getBounds { [weak self] boundsResult in
-                        guard let self = self else { return }
-
+                    mapView.getBounds { boundsResult in
                         switch boundsResult {
                         case .success(let bounds):
                             self.isHidden = !bounds.contains(self.coordinates)

@@ -105,7 +105,8 @@ internal actor MTOfflineMetadataResolver {
             type: source.type.flatMap(MTSourceType.init(rawValue:)),
             tileURLTemplate: template,
             minZoom: tileJSON.minzoom,
-            maxZoom: tileJSON.maxzoom
+            maxZoom: tileJSON.maxzoom,
+            format: tileJSON.format
         )
     }
 

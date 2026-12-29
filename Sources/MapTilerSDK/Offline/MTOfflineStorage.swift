@@ -53,10 +53,8 @@ internal enum MTOfflineStorage {
     // Helper to create a directory.
     internal static func secureCreateDirectory(at url: URL, fileManager: FileManager = .default) throws {
         if !fileManager.fileExists(atPath: url.path) {
+            // Excluded from backup through the `MapTilerSDK` parent directory, see `MTOfflineStorageMigration`.
             try fileManager.createDirectory(at: url, withIntermediateDirectories: true, attributes: nil)
-
-            // Optional: Exclude from backup if it's in a location that gets backed up.
-            // Since we are now in Caches, it's already excluded by the OS.
         }
     }
 
@@ -143,7 +141,7 @@ internal enum MTOfflineStorage {
 
     // Cleans up any stale temporary files.
     internal static func cleanStaleTempFiles(for packURL: URL? = nil) async {
-        try? await Task.detached(priority: .background) {
+        await Task.detached(priority: .background) {
             let fileManager = FileManager.default
 
             if let url = packURL {

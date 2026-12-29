@@ -101,4 +101,57 @@ struct MTURLNormalizerTests {
         #expect(MTConfig.shared.apiHost == "api.maptiler.com")
         #expect(MTConfig.shared.apiURL == "https://api.maptiler.com/")
     }
+
+    @Test func testOtherHostsGetNoCredentials() {
+        let url = URL(string: "https://tiles.example.com/style.json?foo=bar")!
+        let normalized = MTURLNormalizer.normalize(url: url, apiKey: "MY_KEY", sessionId: "SESSION")
+        #expect(normalized == url)
+    }
+
+    @Test func testMapTilerHostsGetCredentials() {
+        for host in ["api.maptiler.com", "api.maptiler.eu", "cdn.maptiler.com"] {
+            let url = URL(string: "https://\(host)/tiles/v3/tiles.json")!
+            let normalized = MTURLNormalizer.normalize(url: url, apiKey: "MY_KEY", sessionId: "SESSION")
+            #expect(normalized.absoluteString == "https://\(host)/tiles/v3/tiles.json?key=MY_KEY&mtsid=SESSION")
+        }
+        let lookalike = URL(string: "https://maptiler.com.example.com/tiles.json")!
+        #expect(MTURLNormalizer.normalize(url: lookalike, apiKey: "MY_KEY") == lookalike)
+    }
+
+    @Test func testRemovingCredentials() {
+        #expect(
+            MTURLNormalizer.removingCredentials(
+                from: "https://api.maptiler.com/tiles/v3/{z}/{x}/{y}?key=K&mtsid=S&foo=bar",
+                apiKey: "K"
+            ) == "https://api.maptiler.com/tiles/v3/{z}/{x}/{y}?foo=bar"
+        )
+        #expect(
+            MTURLNormalizer.removingCredentials(from: "https://api.maptiler.eu/fonts/{fontstack}/{range}.pbf?key=K", apiKey: "K")
+                == "https://api.maptiler.eu/fonts/{fontstack}/{range}.pbf"
+        )
+        // Other providers keep their own credentials, since they are not added back on download.
+        let other = "https://tiles.example.com/{z}/{x}/{y}.png?key=THEIR_KEY"
+        #expect(MTURLNormalizer.removingCredentials(from: other, apiKey: "THEIR_KEY") == other)
+    }
+
+    @Test func testRemovingCredentialsKeepsOtherKeys() {
+        // A key other than the MTConfig one (e.g. from a custom style URL) is kept, so downloads use it.
+        #expect(
+            MTURLNormalizer.removingCredentials(
+                from: "https://api.maptiler.com/maps/custom/style.json?key=STYLE_KEY&mtsid=S",
+                apiKey: "CONFIG_KEY"
+            ) == "https://api.maptiler.com/maps/custom/style.json?key=STYLE_KEY"
+        )
+        #expect(
+            MTURLNormalizer.removingCredentials(from: "https://api.maptiler.com/tiles/v3/{z}/{x}/{y}?key=K", apiKey: nil)
+                == "https://api.maptiler.com/tiles/v3/{z}/{x}/{y}?key=K"
+        )
+        // The kept key is used on download instead of the MTConfig key.
+        let normalized = MTURLNormalizer.normalize(
+            url: URL(string: "https://api.maptiler.com/maps/custom/style.json?key=STYLE_KEY")!,
+            apiKey: "CONFIG_KEY"
+        )
+        #expect(normalized.absoluteString == "https://api.maptiler.com/maps/custom/style.json?key=STYLE_KEY")
+    }
 }
+

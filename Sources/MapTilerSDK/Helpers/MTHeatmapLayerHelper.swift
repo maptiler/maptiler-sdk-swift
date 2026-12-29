@@ -27,7 +27,9 @@ public final class MTHeatmapLayerHelper: MTVectorLayerHelper, @unchecked Sendabl
         completionHandler: ((Result<MTHeatmapLayerResult, MTError>) -> Void)? = nil
     ) {
         let normalized = applyCommonDefaults(to: options)
-        style.addHeatmapLayer(normalized, in: style.mapView, completionHandler: completionHandler)
+        style.withMapView(completionHandler) { mapView in
+            style.addHeatmapLayer(normalized, in: mapView, completionHandler: completionHandler)
+        }
     }
 
     /// Adds a heatmap layer based on the provided options (async).
@@ -36,7 +38,7 @@ public final class MTHeatmapLayerHelper: MTVectorLayerHelper, @unchecked Sendabl
         _ options: MTHeatmapLayerOptions
     ) async throws -> MTHeatmapLayerResult {
         let normalized = applyCommonDefaults(to: options)
-        return try await style.addHeatmapLayer(normalized, in: style.mapView)
+        return try await style.addHeatmapLayer(normalized, in: style.requireMapView())
     }
 
     /// Adds a heatmap layer using a ColorRamp for styling (async).
@@ -57,10 +59,12 @@ public final class MTHeatmapLayerHelper: MTVectorLayerHelper, @unchecked Sendabl
         completionHandler: ((Result<Void, MTError>) -> Void)? = nil
     ) {
         let layersToRemove = [result.heatmapLayerId].compactMap { $0 }
-        style.mapView.runCommand(
-            RemoveHelperResult(layerIds: layersToRemove, sourceId: result.heatmapSourceId),
-            completion: completionHandler
-        )
+        style.withMapView(completionHandler) { mapView in
+            mapView.runCommand(
+                RemoveHelperResult(layerIds: layersToRemove, sourceId: result.heatmapSourceId),
+                completion: completionHandler
+            )
+        }
     }
 
     /// Removes the layers and source created by the `addHeatmap` helper

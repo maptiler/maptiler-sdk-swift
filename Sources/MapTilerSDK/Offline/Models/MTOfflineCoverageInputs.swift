@@ -10,7 +10,7 @@
 import Foundation
 
 /// Defines the tile coordinate scheme used by the tile source.
-public enum MTOfflineTileScheme: String, Equatable {
+public enum MTOfflineTileScheme: String, Equatable, Sendable {
     /// Slippy Map (standard Web Mercator) scheme, where Y=0 is at the top.
     case xyz
     /// OSGeo Tile Map Service scheme, where Y=0 is at the bottom.
@@ -31,7 +31,7 @@ public enum MTOfflineTileScheme: String, Equatable {
 }
 
 /// Defines a standardized size for tiles.
-public enum MTOfflineTileSize: Int, Equatable {
+public enum MTOfflineTileSize: Int, Equatable, Sendable {
     case size256 = 256
     case size512 = 512
 
@@ -49,7 +49,7 @@ public enum MTOfflineTileSize: Int, Equatable {
 }
 
 /// Defines and validates a zoom range for offline tile calculations.
-public struct MTOfflineZoomRange: Equatable {
+public struct MTOfflineZoomRange: Equatable, Sendable {
     public let minZoom: Int
     public let maxZoom: Int
 
@@ -107,7 +107,7 @@ public enum MTOfflineCoverageInputError: Error, Equatable {
 }
 
 /// Holds normalized and validated coverage input parameters required for calculating tile coverage.
-public struct MTOfflineCoverageInputs: Equatable {
+public struct MTOfflineCoverageInputs: Equatable, Sendable {
     /// The tile scheme (xyz or tms).
     public let scheme: MTOfflineTileScheme
     /// The validated zoom range for the download.

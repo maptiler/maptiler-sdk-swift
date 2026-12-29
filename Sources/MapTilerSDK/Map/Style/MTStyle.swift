@@ -27,7 +27,7 @@ public class MTStyle {
     /// Current style variant of the map object.
     public private(set) var styleVariant: MTMapStyleVariant?
 
-    internal unowned var mapView: MTMapView!
+    internal weak var mapView: MTMapView?
     private var mapSources: [String: any MTSource] = [:]
     private var mapLayers: [String: any MTLayer] = [:]
     private var mapMarkers: [String: MTMarker] = [:]
@@ -90,13 +90,15 @@ public class MTStyle {
         mapLayers.removeAll()
         queue.removeAll()
 
-        mapView.runCommand(
-            SetStyle(
-                referenceStyle: referenceStyle,
-                styleVariant: styleVariant
-            ),
-            completion: completionHandler
-        )
+        withMapView(completionHandler) { mapView in
+            mapView.runCommand(
+                SetStyle(
+                    referenceStyle: referenceStyle,
+                    styleVariant: styleVariant
+                ),
+                completion: completionHandler
+            )
+        }
     }
 
     /// Returns variants for the current reference style if they exist.
@@ -116,7 +118,7 @@ public class MTStyle {
     ///     - completionHandler: A handler block to execute when function finishes.
     @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
     public func getIdForCurrentReferenceStyle(completionHandler: ((Result<String, MTError>) -> Void)? = nil) {
-        mapView.getId(for: referenceStyle, completionHandler: completionHandler)
+        withMapView(completionHandler) { $0.getId(for: referenceStyle, completionHandler: completionHandler) }
     }
 
     /// Returns ID for the provided reference style.
@@ -128,7 +130,7 @@ public class MTStyle {
         for referenceStyle: MTMapReferenceStyle,
         completionHandler: ((Result<String, MTError>) -> Void)? = nil
     ) {
-        mapView.getId(for: referenceStyle, completionHandler: completionHandler)
+        withMapView(completionHandler) { $0.getId(for: referenceStyle, completionHandler: completionHandler) }
     }
 
     /// Returns ID of the current style variant, if it exists.
@@ -141,7 +143,7 @@ public class MTStyle {
             return
         }
 
-        mapView.getId(for: styleVariant, completionHandler: completionHandler)
+        withMapView(completionHandler) { $0.getId(for: styleVariant, completionHandler: completionHandler) }
     }
 
     /// Returns id for the provided style variant.
@@ -153,7 +155,7 @@ public class MTStyle {
         for styleVariant: MTMapStyleVariant,
         completionHandler: ((Result<String, MTError>) -> Void)? = nil
     ) {
-        mapView.getId(for: styleVariant, completionHandler: completionHandler)
+        withMapView(completionHandler) { $0.getId(for: styleVariant, completionHandler: completionHandler) }
     }
 
     /// Returns name of the current reference style.
@@ -161,7 +163,7 @@ public class MTStyle {
     ///     - completionHandler: A handler block to execute when function finishes.
     @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
     public func getNameForCurrentReferenceStyle(completionHandler: ((Result<String, MTError>) -> Void)? = nil) {
-        mapView.getName(for: referenceStyle, completionHandler: completionHandler)
+        withMapView(completionHandler) { $0.getName(for: referenceStyle, completionHandler: completionHandler) }
     }
 
     /// Returns name of the provided reference style.
@@ -173,7 +175,7 @@ public class MTStyle {
         for referenceStyle: MTMapReferenceStyle,
         completionHandler: ((Result<String, MTError>) -> Void)? = nil
     ) {
-        mapView.getName(for: referenceStyle, completionHandler: completionHandler)
+        withMapView(completionHandler) { $0.getName(for: referenceStyle, completionHandler: completionHandler) }
     }
 
     /// Returns name of the current style variant, if it exists.
@@ -186,7 +188,7 @@ public class MTStyle {
             return
         }
 
-        mapView.getName(for: styleVariant, completionHandler: completionHandler)
+        withMapView(completionHandler) { $0.getName(for: styleVariant, completionHandler: completionHandler) }
     }
 
     /// Returns name for the provided style variant.
@@ -198,7 +200,7 @@ public class MTStyle {
         for styleVariant: MTMapStyleVariant,
         completionHandler: ((Result<String, MTError>) -> Void)? = nil
     ) {
-        mapView.getName(for: styleVariant, completionHandler: completionHandler)
+        withMapView(completionHandler) { $0.getName(for: styleVariant, completionHandler: completionHandler) }
     }
 
     /// Returns description of the current reference style.
@@ -206,7 +208,7 @@ public class MTStyle {
     ///     - completionHandler: A handler block to execute when function finishes.
     @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
     public func getDescriptionForCurrentReferenceStyle(completionHandler: ((Result<String, MTError>) -> Void)? = nil) {
-        mapView.getDescription(for: referenceStyle, completionHandler: completionHandler)
+        withMapView(completionHandler) { $0.getDescription(for: referenceStyle, completionHandler: completionHandler) }
     }
 
     /// Returns description of the provided reference style.
@@ -218,7 +220,7 @@ public class MTStyle {
         for referenceStyle: MTMapReferenceStyle,
         completionHandler: ((Result<String, MTError>) -> Void)? = nil
     ) {
-        mapView.getDescription(for: referenceStyle, completionHandler: completionHandler)
+        withMapView(completionHandler) { $0.getDescription(for: referenceStyle, completionHandler: completionHandler) }
     }
 
     /// Returns description of the current style variant, if it exists.
@@ -231,7 +233,7 @@ public class MTStyle {
             return
         }
 
-        mapView.getDescription(for: styleVariant, completionHandler: completionHandler)
+        withMapView(completionHandler) { $0.getDescription(for: styleVariant, completionHandler: completionHandler) }
     }
 
     /// Returns description for the provided style variant.
@@ -243,7 +245,7 @@ public class MTStyle {
         for styleVariant: MTMapStyleVariant,
         completionHandler: ((Result<String, MTError>) -> Void)? = nil
     ) {
-        mapView.getDescription(for: styleVariant, completionHandler: completionHandler)
+        withMapView(completionHandler) { $0.getDescription(for: styleVariant, completionHandler: completionHandler) }
     }
 
     /// Returns fullname of the current reference style.
@@ -251,7 +253,7 @@ public class MTStyle {
     ///     - completionHandler: A handler block to execute when function finishes.
     @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
     public func getFullNameForCurrentReferenceStyle(completionHandler: ((Result<String, MTError>) -> Void)? = nil) {
-        mapView.getFullName(for: referenceStyle, completionHandler: completionHandler)
+        withMapView(completionHandler) { $0.getFullName(for: referenceStyle, completionHandler: completionHandler) }
     }
 
     /// Returns fullname of the provided reference style.
@@ -263,7 +265,7 @@ public class MTStyle {
         for referenceStyle: MTMapReferenceStyle,
         completionHandler: ((Result<String, MTError>) -> Void)? = nil
     ) {
-        mapView.getFullName(for: referenceStyle, completionHandler: completionHandler)
+        withMapView(completionHandler) { $0.getFullName(for: referenceStyle, completionHandler: completionHandler) }
     }
 
     /// Returns fullname of the current style variant, if it exists.
@@ -276,7 +278,7 @@ public class MTStyle {
             return
         }
 
-        mapView.getFullName(for: styleVariant, completionHandler: completionHandler)
+        withMapView(completionHandler) { $0.getFullName(for: styleVariant, completionHandler: completionHandler) }
     }
 
     /// Returns fullname for the provided style variant.
@@ -288,7 +290,7 @@ public class MTStyle {
         for styleVariant: MTMapStyleVariant,
         completionHandler: ((Result<String, MTError>) -> Void)? = nil
     ) {
-        mapView.getFullName(for: styleVariant, completionHandler: completionHandler)
+        withMapView(completionHandler) { $0.getFullName(for: styleVariant, completionHandler: completionHandler) }
     }
 
     /// Returns imageurl of the current reference style.
@@ -296,7 +298,7 @@ public class MTStyle {
     ///     - completionHandler: A handler block to execute when function finishes.
     @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
     public func getImageURLForCurrentReferenceStyle(completionHandler: ((Result<String, MTError>) -> Void)? = nil) {
-        mapView.getImageURL(for: referenceStyle, completionHandler: completionHandler)
+        withMapView(completionHandler) { $0.getImageURL(for: referenceStyle, completionHandler: completionHandler) }
     }
 
     /// Returns imageurl of the provided reference style.
@@ -308,7 +310,7 @@ public class MTStyle {
         for referenceStyle: MTMapReferenceStyle,
         completionHandler: ((Result<String, MTError>) -> Void)? = nil
     ) {
-        mapView.getImageURL(for: referenceStyle, completionHandler: completionHandler)
+        withMapView(completionHandler) { $0.getImageURL(for: referenceStyle, completionHandler: completionHandler) }
     }
 
     /// Returns imageurl of the current style variant, if it exists.
@@ -321,7 +323,7 @@ public class MTStyle {
             return
         }
 
-        mapView.getImageURL(for: styleVariant, completionHandler: completionHandler)
+        withMapView(completionHandler) { $0.getImageURL(for: styleVariant, completionHandler: completionHandler) }
     }
 
     /// Returns imageurl for the provided style variant.
@@ -333,7 +335,7 @@ public class MTStyle {
         for styleVariant: MTMapStyleVariant,
         completionHandler: ((Result<String, MTError>) -> Void)? = nil
     ) {
-        mapView.getImageURL(for: styleVariant, completionHandler: completionHandler)
+        withMapView(completionHandler) { $0.getImageURL(for: styleVariant, completionHandler: completionHandler) }
     }
 
     /// Returns expandedstyleurl of the current reference style.
@@ -343,7 +345,9 @@ public class MTStyle {
     public func getExpandedStyleURLForCurrentReferenceStyle(
         completionHandler: ((Result<String, MTError>) -> Void)? = nil
     ) {
-        mapView.getExpandedStyleURL(for: referenceStyle, completionHandler: completionHandler)
+        withMapView(completionHandler) { mapView in
+            mapView.getExpandedStyleURL(for: referenceStyle, completionHandler: completionHandler)
+        }
     }
 
     /// Returns expandedstyleurl of the provided reference style.
@@ -355,7 +359,9 @@ public class MTStyle {
         for referenceStyle: MTMapReferenceStyle,
         completionHandler: ((Result<String, MTError>) -> Void)? = nil
     ) {
-        mapView.getExpandedStyleURL(for: referenceStyle, completionHandler: completionHandler)
+        withMapView(completionHandler) { mapView in
+            mapView.getExpandedStyleURL(for: referenceStyle, completionHandler: completionHandler)
+        }
     }
 
     /// Returns expandedstyleurl of the current style variant, if it exists.
@@ -370,7 +376,9 @@ public class MTStyle {
             return
         }
 
-        mapView.getExpandedStyleURL(for: styleVariant, completionHandler: completionHandler)
+        withMapView(completionHandler) { mapView in
+            mapView.getExpandedStyleURL(for: styleVariant, completionHandler: completionHandler)
+        }
     }
 
     /// Returns expandedstyleurl for the provided style variant.
@@ -382,7 +390,9 @@ public class MTStyle {
         for styleVariant: MTMapStyleVariant,
         completionHandler: ((Result<String, MTError>) -> Void)? = nil
     ) {
-        mapView.getExpandedStyleURL(for: styleVariant, completionHandler: completionHandler)
+        withMapView(completionHandler) { mapView in
+            mapView.getExpandedStyleURL(for: styleVariant, completionHandler: completionHandler)
+        }
     }
 
     // MARK: - Utilities
@@ -394,8 +404,8 @@ public class MTStyle {
     public func forceReloadStyle(completionHandler: ((Result<Void, MTError>) -> Void)? = nil) {
         setStyle(referenceStyle, styleVariant: styleVariant) { [weak self] result in
             // Re-apply space if configured in options.
-            if let space = self?.mapView.options?.space {
-                Task { [weak self] in await self?.mapView.setSpace(space) }
+            if let space = self?.mapView?.options?.space {
+                Task { [weak self] in await self?.mapView?.setSpace(space) }
             }
             completionHandler?(result)
         }
@@ -721,7 +731,7 @@ extension MTStyle {
     public func addSource(_ source: MTSource, completionHandler: ((Result<Void, MTError>) -> Void)? = nil) {
         mapSources[source.identifier] = source
 
-        mapView.addSource(source, completionHandler: completionHandler)
+        withMapView(completionHandler) { $0.addSource(source, completionHandler: completionHandler) }
     }
 
     /// Removes a source from the map.
@@ -732,7 +742,7 @@ extension MTStyle {
     public func removeSource(_ source: MTSource, completionHandler: ((Result<Void, MTError>) -> Void)? = nil) {
         mapSources.removeValue(forKey: source.identifier)
 
-        mapView.removeSource(source, completionHandler: completionHandler)
+        withMapView(completionHandler) { $0.removeSource(source, completionHandler: completionHandler) }
     }
 
     /// Returns a boolean indicating whether a source is already added to the map.
@@ -757,8 +767,13 @@ extension MTStyle {
 
         // Background layers have no source; add them directly.
         if layer.type == .background {
-            mapView.addLayer(layer, completionHandler: completionHandler)
+            withMapView(completionHandler) { $0.addLayer(layer, completionHandler: completionHandler) }
         } else if sourceExists(withId: layer.sourceIdentifier) {
+            guard let mapView else {
+                completionHandler?(.failure(MTError.bridgeNotLoaded))
+                return
+            }
+
             mapView.isSourceLoaded(id: layer.sourceIdentifier) { [weak self] result in
                 guard let self else {
                     completionHandler?(.failure(MTError.bridgeNotLoaded))
@@ -768,10 +783,12 @@ extension MTStyle {
                 switch result {
                 case .success(let isLoaded):
                     if isLoaded {
-                        mapView.addLayer(layer, completionHandler: completionHandler)
+                        withMapView(completionHandler) { $0.addLayer(layer, completionHandler: completionHandler) }
                     } else {
                         let layerTask = StyleTask(name: layer.identifier) { [weak self] in
-                            self?.mapView.addLayer(layer, completionHandler: completionHandler)
+                            self?.withMapView(completionHandler) { mapView in
+                                mapView.addLayer(layer, completionHandler: completionHandler)
+                            }
                         }
 
                         queue.append(layerTask)
@@ -803,7 +820,7 @@ extension MTStyle {
             mapLayers[layer.identifier] = layer
         }
 
-        mapView.addLayers(layers, completionHandler: completionHandler)
+        withMapView(completionHandler) { $0.addLayers(layers, completionHandler: completionHandler) }
     }
 
     /// Removes a layer from the map.
@@ -814,7 +831,7 @@ extension MTStyle {
     public func removeLayer(_ layer: MTLayer, completionHandler: ((Result<Void, MTError>) -> Void)? = nil) {
         mapLayers.removeValue(forKey: layer.identifier)
 
-        mapView.removeLayer(layer, completionHandler: completionHandler)
+        withMapView(completionHandler) { $0.removeLayer(layer, completionHandler: completionHandler) }
     }
 
     /// Remove multiple layers from the map.
@@ -827,7 +844,7 @@ extension MTStyle {
             mapLayers.removeValue(forKey: layer.identifier)
         }
 
-        mapView.removeLayers(layers, completionHandler: completionHandler)
+        withMapView(completionHandler) { $0.removeLayers(layers, completionHandler: completionHandler) }
     }
 
     /// Moves a layer to a different z-position.
@@ -843,7 +860,9 @@ extension MTStyle {
         beforeId: String? = nil,
         completionHandler: ((Result<Void, MTError>) -> Void)? = nil
     ) {
-        mapView.moveLayer(id: id, beforeId: beforeId, completionHandler: completionHandler)
+        withMapView(completionHandler) { mapView in
+            mapView.moveLayer(id: id, beforeId: beforeId, completionHandler: completionHandler)
+        }
     }
 
     /// Returns a boolean indicating whether a layer is already added to the map.
@@ -1177,12 +1196,14 @@ extension MTStyle {
         maxzoom: Double,
         completionHandler: ((Result<Void, MTError>) -> Void)? = nil
     ) {
-        mapView.setLayerZoomRange(
-            forLayerId: layerId,
-            minzoom: minzoom,
-            maxzoom: maxzoom,
-            completionHandler: completionHandler
-        )
+        withMapView(completionHandler) { mapView in
+            mapView.setLayerZoomRange(
+                forLayerId: layerId,
+                minzoom: minzoom,
+                maxzoom: maxzoom,
+                completionHandler: completionHandler
+            )
+        }
     }
 
     /// Sets a filter expression on a layer.
@@ -1195,7 +1216,9 @@ extension MTStyle {
         filter: MTPropertyValue,
         completionHandler: ((Result<Void, MTError>) -> Void)? = nil
     ) {
-        mapView.setFilter(forLayerId: layerId, filter: filter, completionHandler: completionHandler)
+        withMapView(completionHandler) { mapView in
+            mapView.setFilter(forLayerId: layerId, filter: filter, completionHandler: completionHandler)
+        }
     }
 
     /// Sets a layout property on a layer.
@@ -1210,7 +1233,14 @@ extension MTStyle {
         value: MTPropertyValue,
         completionHandler: ((Result<Void, MTError>) -> Void)? = nil
     ) {
-        mapView.setLayoutProperty(forLayerId: layerId, name: name, value: value, completionHandler: completionHandler)
+        withMapView(completionHandler) { mapView in
+            mapView.setLayoutProperty(
+                forLayerId: layerId,
+                name: name,
+                value: value,
+                completionHandler: completionHandler
+            )
+        }
     }
 
     /// Sets a paint property on a layer.
@@ -1225,7 +1255,14 @@ extension MTStyle {
         value: MTPropertyValue,
         completionHandler: ((Result<Void, MTError>) -> Void)? = nil
     ) {
-        mapView.setPaintProperty(forLayerId: layerId, name: name, value: value, completionHandler: completionHandler)
+        withMapView(completionHandler) { mapView in
+            mapView.setPaintProperty(
+                forLayerId: layerId,
+                name: name,
+                value: value,
+                completionHandler: completionHandler
+            )
+        }
     }
 
     // MARK: - Typed property setters (overloads)
@@ -1241,12 +1278,14 @@ extension MTStyle {
         value: MTPropertyValue,
         completionHandler: ((Result<Void, MTError>) -> Void)? = nil
     ) {
-        mapView.setLayoutProperty(
-            forLayerId: layerId,
-            property: property,
-            value: value,
-            completionHandler: completionHandler
-        )
+        withMapView(completionHandler) { mapView in
+            mapView.setLayoutProperty(
+                forLayerId: layerId,
+                property: property,
+                value: value,
+                completionHandler: completionHandler
+            )
+        }
     }
 
     /// Sets a circle paint property using a typed key.
@@ -1261,12 +1300,14 @@ extension MTStyle {
         value: MTPropertyValue,
         completionHandler: ((Result<Void, MTError>) -> Void)? = nil
     ) {
-        mapView.setPaintProperty(
-            forLayerId: layerId,
-            property: property,
-            value: value,
-            completionHandler: completionHandler
-        )
+        withMapView(completionHandler) { mapView in
+            mapView.setPaintProperty(
+                forLayerId: layerId,
+                property: property,
+                value: value,
+                completionHandler: completionHandler
+            )
+        }
     }
 
     /// Sets a symbol paint property using a typed key.
@@ -1281,12 +1322,14 @@ extension MTStyle {
         value: MTPropertyValue,
         completionHandler: ((Result<Void, MTError>) -> Void)? = nil
     ) {
-        mapView.setPaintProperty(
-            forLayerId: layerId,
-            property: property,
-            value: value,
-            completionHandler: completionHandler
-        )
+        withMapView(completionHandler) { mapView in
+            mapView.setPaintProperty(
+                forLayerId: layerId,
+                property: property,
+                value: value,
+                completionHandler: completionHandler
+            )
+        }
     }
 }
 
@@ -1366,20 +1409,23 @@ extension MTStyle {
         _ options: MTPointLayerOptions,
         completionHandler: ((Result<MTPointLayerResult, MTError>) -> Void)? = nil
     ) {
-        mapView.runCommandWithStringReturnValue(AddPointLayer(options: options, colorRampIdentifier: nil)) { result in
-            switch result {
-            case .success(let jsonString):
-                do {
-                    let data = Data(jsonString.utf8)
-                    let decodedResult = try JSONDecoder().decode(MTPointLayerResult.self, from: data)
-                    completionHandler?(.success(decodedResult))
-                } catch {
-                    completionHandler?(.failure(
-                        MTError.invalidResultType(description: "Failed to decode JSON result.")
-                    ))
+        withMapView(completionHandler) { mapView in
+            let command = AddPointLayer(options: options, colorRampIdentifier: nil)
+            mapView.runCommandWithStringReturnValue(command) { result in
+                switch result {
+                case .success(let jsonString):
+                    do {
+                        let data = Data(jsonString.utf8)
+                        let decodedResult = try JSONDecoder().decode(MTPointLayerResult.self, from: data)
+                        completionHandler?(.success(decodedResult))
+                    } catch {
+                        completionHandler?(.failure(
+                            MTError.invalidResultType(description: "Failed to decode JSON result.")
+                        ))
+                    }
+                case .failure(let error):
+                    completionHandler?(.failure(error))
                 }
-            case .failure(let error):
-                completionHandler?(.failure(error))
             }
         }
     }
@@ -1548,20 +1594,22 @@ extension MTStyle {
         _ options: MTPolylineLayerOptions,
         completionHandler: ((Result<MTPolylineLayerResult, MTError>) -> Void)? = nil
     ) {
-        mapView.runCommandWithStringReturnValue(AddPolylineLayer(options: options)) { result in
-            switch result {
-            case .success(let jsonString):
-                do {
-                    let data = Data(jsonString.utf8)
-                    let decodedResult = try JSONDecoder().decode(MTPolylineLayerResult.self, from: data)
-                    completionHandler?(.success(decodedResult))
-                } catch {
-                    completionHandler?(.failure(
-                        MTError.invalidResultType(description: "Failed to decode JSON result.")
-                    ))
+        withMapView(completionHandler) { mapView in
+            mapView.runCommandWithStringReturnValue(AddPolylineLayer(options: options)) { result in
+                switch result {
+                case .success(let jsonString):
+                    do {
+                        let data = Data(jsonString.utf8)
+                        let decodedResult = try JSONDecoder().decode(MTPolylineLayerResult.self, from: data)
+                        completionHandler?(.success(decodedResult))
+                    } catch {
+                        completionHandler?(.failure(
+                            MTError.invalidResultType(description: "Failed to decode JSON result.")
+                        ))
+                    }
+                case .failure(let error):
+                    completionHandler?(.failure(error))
                 }
-            case .failure(let error):
-                completionHandler?(.failure(error))
             }
         }
     }
@@ -1591,20 +1639,22 @@ extension MTStyle {
         _ options: MTPolygonLayerOptions,
         completionHandler: ((Result<MTPolygonLayerResult, MTError>) -> Void)? = nil
     ) {
-        mapView.runCommandWithStringReturnValue(AddPolygonLayer(options: options)) { result in
-            switch result {
-            case .success(let jsonString):
-                do {
-                    let data = Data(jsonString.utf8)
-                    let decodedResult = try JSONDecoder().decode(MTPolygonLayerResult.self, from: data)
-                    completionHandler?(.success(decodedResult))
-                } catch {
-                    completionHandler?(.failure(
-                        MTError.invalidResultType(description: "Failed to decode JSON result.")
-                    ))
+        withMapView(completionHandler) { mapView in
+            mapView.runCommandWithStringReturnValue(AddPolygonLayer(options: options)) { result in
+                switch result {
+                case .success(let jsonString):
+                    do {
+                        let data = Data(jsonString.utf8)
+                        let decodedResult = try JSONDecoder().decode(MTPolygonLayerResult.self, from: data)
+                        completionHandler?(.success(decodedResult))
+                    } catch {
+                        completionHandler?(.failure(
+                            MTError.invalidResultType(description: "Failed to decode JSON result.")
+                        ))
+                    }
+                case .failure(let error):
+                    completionHandler?(.failure(error))
                 }
-            case .failure(let error):
-                completionHandler?(.failure(error))
             }
         }
     }
@@ -1632,7 +1682,7 @@ extension MTStyle {
     ///     - completionHandler: A handler block to execute when function finishes.
     @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
     public func getTypeForCurrentReferenceStyle(completionHandler: ((Result<String, MTError>) -> Void)? = nil) {
-        mapView.getType(for: referenceStyle, completionHandler: completionHandler)
+        withMapView(completionHandler) { $0.getType(for: referenceStyle, completionHandler: completionHandler) }
     }
 
     /// Returns type of the provided reference style.
@@ -1644,7 +1694,7 @@ extension MTStyle {
         for referenceStyle: MTMapReferenceStyle,
         completionHandler: ((Result<String, MTError>) -> Void)? = nil
     ) {
-        mapView.getType(for: referenceStyle, completionHandler: completionHandler)
+        withMapView(completionHandler) { $0.getType(for: referenceStyle, completionHandler: completionHandler) }
     }
 
     /// Returns type of the current style variant, if it exists.
@@ -1657,7 +1707,7 @@ extension MTStyle {
             return
         }
 
-        mapView.getType(for: styleVariant, completionHandler: completionHandler)
+        withMapView(completionHandler) { $0.getType(for: styleVariant, completionHandler: completionHandler) }
     }
 
     /// Returns type for the provided style variant.
@@ -1669,6 +1719,31 @@ extension MTStyle {
         for styleVariant: MTMapStyleVariant,
         completionHandler: ((Result<String, MTError>) -> Void)? = nil
     ) {
-        mapView.getType(for: styleVariant, completionHandler: completionHandler)
+        withMapView(completionHandler) { $0.getType(for: styleVariant, completionHandler: completionHandler) }
+    }
+}
+
+// MARK: - Map view access
+extension MTStyle {
+    // The style can outlive its map view, e.g. while app code or an unfinished Task still
+    // references it. Calls made after that fail with bridgeNotLoaded instead of crashing.
+    internal func withMapView<T>(
+        _ completionHandler: ((Result<T, MTError>) -> Void)?,
+        _ body: (MTMapView) -> Void
+    ) {
+        guard let mapView else {
+            completionHandler?(.failure(MTError.bridgeNotLoaded))
+            return
+        }
+
+        body(mapView)
+    }
+
+    internal func requireMapView() throws -> MTMapView {
+        guard let mapView else {
+            throw MTError.bridgeNotLoaded
+        }
+
+        return mapView
     }
 }

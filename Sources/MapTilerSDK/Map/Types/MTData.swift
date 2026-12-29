@@ -10,7 +10,7 @@
 import CoreLocation
 
 /// Object sent together with MTEvent.
-public struct MTData: Codable {
+public struct MTData: Codable, Sendable {
     /// Unique id.
     public var id: String?
 

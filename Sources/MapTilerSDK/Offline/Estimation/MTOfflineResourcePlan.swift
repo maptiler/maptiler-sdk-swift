@@ -111,14 +111,18 @@ internal struct MTOfflineResourcePlan {
 
 // MARK: - Manifest resources
 
+// Manifests are stored on disk, so URLs are kept without the `MTConfig` key (`apiKey`); downloads add it back.
 extension MTOfflineResourcePlan {
-    func tileResources() -> [MTMapResource] {
+    func tileResources(apiKey: String?) -> [MTMapResource] {
         var resources: [MTMapResource] = []
         resources.reserveCapacity(tileCount)
 
         for sourcePlan in sources {
-            let template = sourcePlan.source.tileURLTemplate
-            let ext = MTOfflineResourcePlan.detectExtension(from: template)
+            let template = MTURLNormalizer.removingCredentials(
+                from: sourcePlan.source.tileURLTemplate,
+                apiKey: apiKey
+            )
+            let ext = MTOfflineResourcePlan.tileExtension(for: sourcePlan.source)
             let isTMS = template.contains("{-y}")
 
             for coverage in sourcePlan.coverages {
@@ -141,8 +145,12 @@ extension MTOfflineResourcePlan {
         return resources
     }
 
-    func glyphResources() -> [MTMapResource] {
-        guard let template = metadata.glyphsTemplate else { return [] }
+    func glyphResources(apiKey: String?) -> [MTMapResource] {
+        guard let template = metadata.glyphsTemplate.map({
+            MTURLNormalizer.removingCredentials(from: $0, apiKey: apiKey)
+        }) else {
+            return []
+        }
 
         var resources: [MTMapResource] = []
         let ranges = definition.glyphRanges.ranges
@@ -164,15 +172,16 @@ extension MTOfflineResourcePlan {
         return resources
     }
 
-    func spriteResources() -> [MTMapResource] {
+    func spriteResources(apiKey: String?) -> [MTMapResource] {
         var resources: [MTMapResource] = []
         for sprite in metadata.sprites {
+            let spriteURL = MTURLNormalizer.removingCredentials(from: sprite.url, apiKey: apiKey)
             for variant in ["", "@2x"] {
                 for format in [".json", ".png"] {
                     let destinationPath = sprite.id == "default"
                         ? "sprite\(variant)\(format)"
                         : "sprite-\(sprite.id)\(variant)\(format)"
-                    if let url = URL(string: sprite.url + variant + format) {
+                    if let url = URL(string: spriteURL + variant + format) {
                         resources.append(MTMapResource(url: url, destinationPath: destinationPath))
                     }
                 }
@@ -181,16 +190,44 @@ extension MTOfflineResourcePlan {
         return resources
     }
 
-    static func detectExtension(from template: String) -> String {
-        let lower = template.lowercased()
-        if lower.contains(".png") {
-            return "png"
-        } else if lower.contains(".jpg") || lower.contains(".jpeg") {
-            return "jpg"
-        } else if lower.contains(".webp") {
-            return "webp"
+    // The file extension the tiles of a source are stored with. The TileJSON format comes first, then the
+    // template's extension (MapTiler templates no longer have one), then a default for the source type.
+    static func tileExtension(for source: MTOfflineSourceMetadata) -> String {
+        if let format = source.format, let ext = normalizedExtension(format) {
+            return ext
         }
-        return "pbf"
+        if let ext = detectExtension(from: source.tileURLTemplate) {
+            return ext
+        }
+        switch source.type {
+        case .raster:
+            return "png"
+        case .rasterDEM:
+            return "webp"
+        default:
+            return "pbf"
+        }
+    }
+
+    // The extension of the template's path, ignoring its query, or nil if it has no known tile extension.
+    static func detectExtension(from template: String) -> String? {
+        let path = template.split(separator: "?", maxSplits: 1).first.map(String.init) ?? template
+        return normalizedExtension((path as NSString).pathExtension)
+    }
+
+    static func normalizedExtension(_ format: String) -> String? {
+        switch format.lowercased() {
+        case "pbf", "mvt":
+            return "pbf"
+        case "jpg", "jpeg":
+            return "jpg"
+        case "png":
+            return "png"
+        case "webp":
+            return "webp"
+        default:
+            return nil
+        }
     }
 }
 

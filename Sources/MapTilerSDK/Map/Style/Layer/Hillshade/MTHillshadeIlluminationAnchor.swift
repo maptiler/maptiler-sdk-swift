@@ -8,7 +8,7 @@
 //
 
 /// Direction of light source when map is rotated.
-public enum MTHillshadeIlluminationAnchor: String {
+public enum MTHillshadeIlluminationAnchor: String, Sendable {
     /// The hillshade illumination is relative to the north direction.
     case map
 

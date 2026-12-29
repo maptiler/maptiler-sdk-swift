@@ -14,7 +14,13 @@ class JumpDataModel: ObservableObject {
         Task {
             let geocoder = CLGeocoder()
 
-            let placemarks = try await geocoder.geocodeAddressString(jumpSelection)
+            let placemarks: [CLPlacemark]
+            do {
+                placemarks = try await geocoder.geocodeAddressString(jumpSelection)
+            } catch {
+                print("Geocoding \(jumpSelection) failed with \(error)")
+                return
+            }
 
             var location: CLLocation?
 

@@ -92,7 +92,7 @@ class MainViewController: UIViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
 
-        AppDelegate.AppUtility.lockOrientation(.portrait, andRotateTo: .portrait)
+        AppDelegate.AppUtility.lockOrientationAndRotate(.portrait)
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -214,33 +214,41 @@ class MainViewController: UIViewController {
 
     private func addSources() {
         Task {
-            if let mapTilerAPIKey = await MTConfig.shared.getAPIKey() {
-                if let openMapURL = URL(
-                    string: "\(MTConfig.shared.apiURL)tiles/v3-openmaptiles/tiles.json?key=\(mapTilerAPIKey)"
-                ) {
-                    openMapSource = MTVectorTileSource(identifier: "openmapsource", url: openMapURL)
-                    if let openMapSource {
-                        try await mapView.style?.addSource(openMapSource)
-                    }
-                }
+            do {
+                try await addOnlineSources()
+            } catch {
+                print("addSource failed with \(error)")
+            }
+        }
+    }
 
-                if let contoursURL = URL(
-                    string: "\(MTConfig.shared.apiURL)tiles/contours-v2/tiles.json?key=\(mapTilerAPIKey)"
-                ) {
-                    contoursSource = MTVectorTileSource(identifier: "contourssource", url: contoursURL)
-                    if let contoursSource {
-                        try await mapView.style?.addSource(contoursSource)
-                    }
+    private func addOnlineSources() async throws {
+        if let mapTilerAPIKey = await MTConfig.shared.getAPIKey() {
+            if let openMapURL = URL(
+                string: "\(MTConfig.shared.apiURL)tiles/v3-openmaptiles/tiles.json?key=\(mapTilerAPIKey)"
+            ) {
+                openMapSource = MTVectorTileSource(identifier: "openmapsource", url: openMapURL)
+                if let openMapSource {
+                    try await mapView.style?.addSource(openMapSource)
                 }
+            }
 
-                // Satellite raster source (TileJSON)
-                if let satelliteURL = URL(
-                    string: "\(MTConfig.shared.apiURL)tiles/satellite/tiles.json?key=\(mapTilerAPIKey)"
-                ) {
-                    satelliteSource = MTRasterTileSource(identifier: "satellitesource", url: satelliteURL)
-                    if let satelliteSource {
-                        try await mapView.style?.addSource(satelliteSource)
-                    }
+            if let contoursURL = URL(
+                string: "\(MTConfig.shared.apiURL)tiles/contours-v2/tiles.json?key=\(mapTilerAPIKey)"
+            ) {
+                contoursSource = MTVectorTileSource(identifier: "contourssource", url: contoursURL)
+                if let contoursSource {
+                    try await mapView.style?.addSource(contoursSource)
+                }
+            }
+
+            // Satellite raster source (TileJSON)
+            if let satelliteURL = URL(
+                string: "\(MTConfig.shared.apiURL)tiles/satellite/tiles.json?key=\(mapTilerAPIKey)"
+            ) {
+                satelliteSource = MTRasterTileSource(identifier: "satellitesource", url: satelliteURL)
+                if let satelliteSource {
+                    try await mapView.style?.addSource(satelliteSource)
                 }
             }
         }
@@ -451,7 +459,11 @@ extension MainViewController: LayerViewDelegate {
                     print("addLayer failed with \(error)")
                 }
             } else {
-                try await mapView.style?.removeLayer(layer)
+                do {
+                    try await mapView.style?.removeLayer(layer)
+                } catch {
+                    print("removeLayer failed with \(error)")
+                }
             }
         }
     }

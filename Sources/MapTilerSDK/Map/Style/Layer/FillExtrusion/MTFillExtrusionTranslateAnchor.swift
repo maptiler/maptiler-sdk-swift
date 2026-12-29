@@ -8,7 +8,7 @@
 //
 
 /// Controls the frame of reference for fill-extrusion translate.
-public enum MTFillExtrusionTranslateAnchor: String {
+public enum MTFillExtrusionTranslateAnchor: String, Sendable {
     /// The fill extrusion is translated relative to the map.
     case map
 

@@ -1,6 +1,18 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [3.1.0](https://github.com/maptiler/maptiler-sdk-swift/releases/tag/3.1.0)
+Released on 2026-12-29.
+### Added
+- Offline packs are stored in Library/Application Support, so they aren't backed up to iCloud or deleted when space is low.
+- SDK logs hide the API key and the key/mtsid URL values, including logs sent to custom loggers.
+
+### Fixed
+- Offline satellite and terrain tiles are saved with their real format, so they load. 
+- A pack is no longer marked failed after every resource downloaded, including when resuming a complete pack.
+- Map, style and gesture calls no longer crash after the map view is freed; they return bridgeNotLoaded.
+- Fixed a retain cycle in MTCustomAnnotationView.
+
 ## [3.0.0](https://github.com/maptiler/maptiler-sdk-swift/releases/tag/3.0.0)
 Released on 2026-12-01.
 ### Added

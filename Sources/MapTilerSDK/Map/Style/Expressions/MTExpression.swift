@@ -8,7 +8,7 @@
 //
 
 /// Helper to construct common style expressions without raw strings.
-public enum MTExpression {
+public enum MTExpression: Sendable {
     /// ["get", key]
     public static func get(_ key: String) -> MTPropertyValue {
         .array([.string("get"), .string(key)])

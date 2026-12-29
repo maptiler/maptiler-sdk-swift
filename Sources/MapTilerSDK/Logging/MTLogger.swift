@@ -56,6 +56,10 @@ package actor MTLoggerInternal {
 
     package func log(_ message: String, type: MTLogType) async {
         Task {
+            // Redact before storing or forwarding, so neither printLogs nor custom loggers see secrets.
+            let apiKey = await MTConfig.shared.apiKeyForRedaction
+            let message = message.redactingSecrets(apiKey: apiKey)
+
             let log = MTLog(message: message, type: type)
             await handleLog(log)
 

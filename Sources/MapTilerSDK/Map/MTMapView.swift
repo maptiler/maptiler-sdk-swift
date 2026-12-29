@@ -132,8 +132,14 @@ open class MTMapView: UIView, Sendable {
         self.options = options
     }
 
+    // MTMapView, like any UIView, must be released on the main thread; destroy() tears down the
+    // WKWebView, which WebKit does not support off the main thread. assumeIsolated makes a release
+    // on another thread fail here, at a clear location. An isolated deinit is not used because
+    // MTMapView is open: it would break subclasses that declare a deinit.
     deinit {
-        destroy()
+        MainActor.assumeIsolated {
+            destroy()
+        }
     }
 
     /// Destroys the map view and its underlying bridging pipeline.

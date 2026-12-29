@@ -15,7 +15,7 @@ public class MTGestureService {
 
     private var bridge: MTBridge!
     private var eventProcessor: EventProcessor!
-    private unowned var mapView: MTMapView!
+    private weak var mapView: MTMapView?
 
     private init() {}
 
@@ -36,23 +36,11 @@ public class MTGestureService {
     ///   - completionHandler: A handler block to execute when function finishes.
     @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
     public func disableGesture(with type: MTGestureType, completionHandler: ((Result<Void, MTError>) -> Void)? = nil) {
-        if let gesture = enabledGestures[type] {
-            Task { [weak self] in
-                await gesture.disable()
-                self?.enabledGestures.removeValue(forKey: type)
-                completionHandler?(.success(()))
-            }
+        let gesture = unregisterGesture(type)
 
-            switch type {
-            case .doubleTapZoomIn:
-                mapView.options?.setDoubleTapShouldZoom(false)
-            case .dragPan:
-                mapView.options?.setDragPanIsEnabled(false)
-            case .twoFingersDragPitch:
-                mapView.options?.setShouldDragToPitch(false)
-            case .pinchRotateAndZoom:
-                mapView.options?.setShouldPinchToRotateAndZoom(false)
-            }
+        Task {
+            await gesture.disable()
+            completionHandler?(.success(()))
         }
     }
 
@@ -65,30 +53,23 @@ public class MTGestureService {
         options: MTDragPanOptions? = nil,
         completionHandler: ((Result<Void, MTError>) -> Void)? = nil
     ) {
-        Task { [weak self] in
-            guard let self = self else { return }
-            self.enabledGestures[.dragPan] = MTGestureFactory.makeGesture(with: .dragPan, bridge: self.bridge)
+        let gesture = registerGesture(.dragPan)
 
-            guard let dragPanGesture = self.enabledGestures[.dragPan] as? MTDragPanGesture else {
-                return
-            }
-
-            if let options {
-                await dragPanGesture.enable(with: options)
-            } else {
-                await dragPanGesture.enable()
-            }
-
+        Task {
+            await Self.enableDragPan(gesture, options: options)
             completionHandler?(.success(()))
         }
-
-        mapView.options?.setDragPanIsEnabled(true)
     }
 
     /// Checks if drag to pan gesture is enabled.
     /// - Parameter completionHandler: A handler block to execute when function finishes.
     @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
     public func isDragPanEnabled(completionHandler: @escaping (Result<Bool, MTError>) -> Void) {
+        guard let mapView else {
+            completionHandler(.failure(MTError.bridgeNotLoaded))
+            return
+        }
+
         mapView.runCommandWithBoolReturnValue(DragPanIsEnabled(), completion: completionHandler)
     }
 
@@ -96,6 +77,11 @@ public class MTGestureService {
     /// - Parameter completionHandler: A handler block to execute when function finishes.
     @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
     public func isDragPanActive(completionHandler: @escaping (Result<Bool, MTError>) -> Void) {
+        guard let mapView else {
+            completionHandler(.failure(MTError.bridgeNotLoaded))
+            return
+        }
+
         mapView.runCommandWithBoolReturnValue(DragPanIsActive(), completion: completionHandler)
     }
 
@@ -103,6 +89,11 @@ public class MTGestureService {
     /// - Parameter completionHandler: A handler block to execute when function finishes.
     @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
     public func isPinchRotateAndZoomEnabled(completionHandler: @escaping (Result<Bool, MTError>) -> Void) {
+        guard let mapView else {
+            completionHandler(.failure(MTError.bridgeNotLoaded))
+            return
+        }
+
         mapView.runCommandWithBoolReturnValue(PinchRotateAndZoomIsEnabled(), completion: completionHandler)
     }
 
@@ -110,6 +101,11 @@ public class MTGestureService {
     /// - Parameter completionHandler: A handler block to execute when function finishes.
     @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
     public func isPinchRotateAndZoomActive(completionHandler: @escaping (Result<Bool, MTError>) -> Void) {
+        guard let mapView else {
+            completionHandler(.failure(MTError.bridgeNotLoaded))
+            return
+        }
+
         mapView.runCommandWithBoolReturnValue(PinchRotateAndZoomIsActive(), completion: completionHandler)
     }
 
@@ -118,22 +114,7 @@ public class MTGestureService {
     ///   - completionHandler: A handler block to execute when function finishes.
     @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
     public func enablePinchRotateAndZoomGesture(completionHandler: ((Result<Void, MTError>) -> Void)? = nil) {
-        Task { [weak self] in
-            guard let self = self else { return }
-            self.enabledGestures[.pinchRotateAndZoom] = MTGestureFactory
-                .makeGesture(with: .pinchRotateAndZoom, bridge: self.bridge)
-
-            let pinchRotateAndZoomGesture = self.enabledGestures[.pinchRotateAndZoom] as? MTPinchRotateAndZoomGesture
-            guard let pinchRotateAndZoomGesture else {
-                return
-            }
-
-            await pinchRotateAndZoomGesture.enable()
-
-            completionHandler?(.success(()))
-        }
-
-        mapView.options?.setShouldPinchToRotateAndZoom(true)
+        enableGesture(.pinchRotateAndZoom, completionHandler: completionHandler)
     }
 
     /// Enables two fingers drag pitch gesture.
@@ -141,22 +122,7 @@ public class MTGestureService {
     ///   - completionHandler: A handler block to execute when function finishes.
     @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
     public func enableTwoFingerDragPitchGesture(completionHandler: ((Result<Void, MTError>) -> Void)? = nil) {
-        Task { [weak self] in
-            guard let self = self else { return }
-            self.enabledGestures[.twoFingersDragPitch] = MTGestureFactory
-                .makeGesture(with: .twoFingersDragPitch, bridge: self.bridge)
-
-            let twoFingersDragPitchGesture = self.enabledGestures[.twoFingersDragPitch] as? MTTwoFingersDragPitchGesture
-            guard let twoFingersDragPitchGesture else {
-                return
-            }
-
-            await twoFingersDragPitchGesture.enable()
-
-            completionHandler?(.success(()))
-        }
-
-        mapView.options?.setShouldDragToPitch(true)
+        enableGesture(.twoFingersDragPitch, completionHandler: completionHandler)
     }
 
     /// Enables double tap zoom in gesture.
@@ -164,24 +130,7 @@ public class MTGestureService {
     ///   - completionHandler: A handler block to execute when function finishes.
     @available(iOS, deprecated: 16.0, message: "Prefer the async version for modern concurrency handling")
     public func enableDoubleTapZoomInGesture(completionHandler: ((Result<Void, MTError>) -> Void)? = nil) {
-        Task { [weak self] in
-            guard let self = self else { return }
-            self.enabledGestures[.doubleTapZoomIn] = MTGestureFactory.makeGesture(
-                with: .doubleTapZoomIn,
-                bridge: self.bridge
-            )
-
-            let doubleTapZoomInGesture = self.enabledGestures[.doubleTapZoomIn] as? MTDoubleTapZoomInGesture
-            guard let doubleTapZoomInGesture else {
-                return
-            }
-
-            await doubleTapZoomInGesture.enable()
-
-            completionHandler?(.success(()))
-        }
-
-        mapView.options?.setDoubleTapShouldZoom(true)
+        enableGesture(.doubleTapZoomIn, completionHandler: completionHandler)
     }
 
     /// Sets the double tap sensitivity level (i.e. required time between taps).
@@ -199,39 +148,14 @@ extension MTGestureService {
     /// - Parameters:
     ///   - type: type of gesture to disable.
     public func disableGesture(with type: MTGestureType) async {
-        if let gesture = enabledGestures[type] {
-            await gesture.disable()
-
-            enabledGestures.removeValue(forKey: type)
-
-            switch type {
-            case .doubleTapZoomIn:
-                mapView.options?.setDoubleTapShouldZoom(false)
-            case .dragPan:
-                mapView.options?.setDragPanIsEnabled(false)
-            case .twoFingersDragPitch:
-                mapView.options?.setShouldDragToPitch(false)
-            case .pinchRotateAndZoom:
-                mapView.options?.setShouldPinchToRotateAndZoom(false)
-            }
-        }
+        await unregisterGesture(type).disable()
     }
 
     /// Enables drag to pan gesture.
     /// - Parameters:
     ///   - options: Drag to pan options (optional).
     public func enableDragPanGesture(options: MTDragPanOptions? = nil) async {
-        enabledGestures[.dragPan] = MTGestureFactory.makeGesture(with: .dragPan, bridge: bridge)
-
-        guard let dragPanGesture = enabledGestures[.dragPan] as? MTDragPanGesture else {
-            return
-        }
-
-        if let options {
-            await dragPanGesture.enable(with: options)
-        } else {
-            await dragPanGesture.enable()
-        }
+        await Self.enableDragPan(registerGesture(.dragPan), options: options)
     }
 
     /// Checks if drag to pan gesture is enabled.
@@ -292,37 +216,69 @@ extension MTGestureService {
 
     /// Enables pinch to rotate and zoom gesture.
     public func enablePinchRotateAndZoomGesture() async {
-        enabledGestures[.pinchRotateAndZoom] = MTGestureFactory.makeGesture(with: .pinchRotateAndZoom, bridge: bridge)
-
-        let pinchRotateAndZoomGesture = enabledGestures[.pinchRotateAndZoom] as? MTPinchRotateAndZoomGesture
-        guard let pinchRotateAndZoomGesture else {
-            return
-        }
-
-        await pinchRotateAndZoomGesture.enable()
+        await registerGesture(.pinchRotateAndZoom).enable()
     }
 
     /// Enables two fingers drag pitch gesture.
     public func enableTwoFingerDragPitchGesture() async {
-        enabledGestures[.twoFingersDragPitch] = MTGestureFactory.makeGesture(with: .twoFingersDragPitch, bridge: bridge)
-
-        let twoFingersDragPitchGesture = enabledGestures[.twoFingersDragPitch] as? MTTwoFingersDragPitchGesture
-        guard let twoFingersDragPitchGesture else {
-            return
-        }
-
-        await twoFingersDragPitchGesture.enable()
+        await registerGesture(.twoFingersDragPitch).enable()
     }
 
     /// Enables double tap zoom in gesture.
     public func enableDoubleTapZoomInGesture() async {
-        enabledGestures[.doubleTapZoomIn] = MTGestureFactory.makeGesture(with: .doubleTapZoomIn, bridge: bridge)
+        await registerGesture(.doubleTapZoomIn).enable()
+    }
+}
 
-        let doubleTapZoomInGesture = enabledGestures[.doubleTapZoomIn] as? MTDoubleTapZoomInGesture
-        guard let doubleTapZoomInGesture else {
-            return
+// State is updated synchronously, before the bridge call is made, so overlapping calls
+// cannot leave it out of sync with the map: the last call wins, and the bridge delivers
+// the commands to the map in the same order.
+extension MTGestureService {
+    private func registerGesture(_ type: MTGestureType) -> MTGesture {
+        let gesture = MTGestureFactory.makeGesture(with: type, bridge: bridge)
+        enabledGestures[type] = gesture
+        setOption(for: type, isEnabled: true)
+
+        return gesture
+    }
+
+    // Disabling is idempotent on the map, so the command is sent even when the gesture
+    // is not tracked as enabled.
+    private func unregisterGesture(_ type: MTGestureType) -> MTGesture {
+        let gesture = enabledGestures.removeValue(forKey: type)
+            ?? MTGestureFactory.makeGesture(with: type, bridge: bridge)
+        setOption(for: type, isEnabled: false)
+
+        return gesture
+    }
+
+    private func enableGesture(_ type: MTGestureType, completionHandler: ((Result<Void, MTError>) -> Void)?) {
+        let gesture = registerGesture(type)
+
+        Task {
+            await gesture.enable()
+            completionHandler?(.success(()))
         }
+    }
 
-        await doubleTapZoomInGesture.enable()
+    private static func enableDragPan(_ gesture: MTGesture, options: MTDragPanOptions?) async {
+        if let options, let dragPanGesture = gesture as? MTDragPanGesture {
+            await dragPanGesture.enable(with: options)
+        } else {
+            await gesture.enable()
+        }
+    }
+
+    private func setOption(for type: MTGestureType, isEnabled: Bool) {
+        switch type {
+        case .doubleTapZoomIn:
+            mapView?.options?.setDoubleTapShouldZoom(isEnabled)
+        case .dragPan:
+            mapView?.options?.setDragPanIsEnabled(isEnabled)
+        case .twoFingersDragPitch:
+            mapView?.options?.setShouldDragToPitch(isEnabled)
+        case .pinchRotateAndZoom:
+            mapView?.options?.setShouldPinchToRotateAndZoom(isEnabled)
+        }
     }
 }

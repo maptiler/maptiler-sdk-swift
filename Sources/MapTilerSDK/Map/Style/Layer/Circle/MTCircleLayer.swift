@@ -212,7 +212,7 @@ public class MTCircleLayer: MTLayer, @unchecked Sendable, Codable {
     private func decodeLayout(from layout: KeyedDecodingContainer<LayoutCodingKeys>) {
         sortKey = try? layout.decodeIfPresent(Double.self, forKey: .sortKey)
         if let visibilityRaw = try? layout.decodeIfPresent(String.self, forKey: .visibility) {
-            visibility = MTLayerVisibility(rawValue: visibilityRaw ?? "visible")
+            visibility = MTLayerVisibility(rawValue: visibilityRaw)
         }
     }
 

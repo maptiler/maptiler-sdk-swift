@@ -204,17 +204,19 @@ struct MTOfflineHTTPServerTests {
         #expect((response as? HTTPURLResponse)?.statusCode == 200)
     }
 
-    @Test func secretPrefixChangesOnRestart() async throws {
+    @Test func secretPrefixStaysTheSameOnRestart() async throws {
         let server = MTOfflineHTTPServer.shared
         server.stop()
 
         try await server.start(port: 18090)
-        let first = server.baseURLString()
+        let first = URL(string: server.baseURLString())?.path
         server.stop()
 
+        // Maps already showing a pack keep their URLs, so they still load tiles after a restart.
         try await server.start(port: 18090)
         defer { server.stop() }
-        #expect(server.baseURLString() != first)
+        #expect(first?.isEmpty == false)
+        #expect(URL(string: server.baseURLString())?.path == first)
     }
 
     // Binds and listens on the given IPv4 address and port, returning the socket descriptor.

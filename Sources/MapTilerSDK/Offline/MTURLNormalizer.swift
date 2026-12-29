@@ -66,7 +66,9 @@ internal struct MTURLNormalizer {
 
     // Removes the API key and session id from a MapTiler URL or URL template, so it can be stored on disk.
     // They are added back by `normalize(url:)` when the URL is requested.
-    internal static func removingCredentials(from urlString: String) -> String {
+    // Only the `MTConfig` key (`apiKey`) is removed: a different key, e.g. one in a custom style URL, would be
+    // replaced by the `MTConfig` key on download, which may not have access to the resource.
+    internal static func removingCredentials(from urlString: String, apiKey: String?) -> String {
         guard urlString.hasPrefix("maptiler://") || host(of: urlString).map(isMapTilerHost) == true else {
             return urlString
         }
@@ -76,7 +78,16 @@ internal struct MTURLNormalizer {
             return urlString
         }
 
-        let query = parts[1].split(separator: "&").filter { !$0.hasPrefix("key=") && !$0.hasPrefix("mtsid=") }
+        let query = parts[1].split(separator: "&").filter { item in
+            if item.hasPrefix("mtsid=") {
+                return false
+            }
+            if item.hasPrefix("key="), let apiKey {
+                let value = String(item.dropFirst("key=".count))
+                return (value.removingPercentEncoding ?? value) != apiKey
+            }
+            return true
+        }
         return query.isEmpty ? String(parts[0]) : "\(parts[0])?\(query.joined(separator: "&"))"
     }
 

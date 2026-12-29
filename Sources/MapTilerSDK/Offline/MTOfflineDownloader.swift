@@ -53,7 +53,10 @@ internal actor MTOfflineDownloader {
     private var isPackCancelled: Bool = false
     private weak var delegate: MTOfflineDownloadDelegate?
     private var packId = ""
-    private var summary = MTDownloadSummary()
+
+    // Incremented by each download. A run replaced by a newer one (e.g. pause, then resume) stops, and its late
+    // results are dropped so they don't reach the newer run.
+    private var currentRun = 0
 
     // Track active child tasks by their asset ID
     private var activeTasks: [String: Task<(String, Error?), Never>] = [:]
@@ -78,43 +81,54 @@ internal actor MTOfflineDownloader {
         packURL: URL? = nil,
         progressHandler: (@Sendable (_ completed: Int, _ skipped: Int) -> Void)? = nil
     ) async throws -> MTDownloadSummary {
-        await prepareForDownload(packURL: packURL)
+        let run = await prepareForDownload(packURL: packURL)
 
         let (pendingTasks, skippedCount) = filterPendingTasks(tasks)
-        summary.skipped = skippedCount
         progressHandler?(0, skippedCount)
 
-        guard !pendingTasks.isEmpty else { return summary }
+        guard !pendingTasks.isEmpty else { return MTDownloadSummary(skipped: skippedCount) }
 
-        try await withThrowingTaskGroup(of: (String, Error?).self) { group in
+        var summary = try await withThrowingTaskGroup(
+            of: (String, Error?).self,
+            returning: MTDownloadSummary.self
+        ) { group in
             var activeCount = 0
             var iterator = pendingTasks.makeIterator()
 
-            fillInitialTasks(&iterator, activeCount: &activeCount, in: &group)
-            try await processResults(
+            fillInitialTasks(&iterator, activeCount: &activeCount, run: run, in: &group)
+            return try await processResults(
                 &group,
                 iterator: &iterator,
                 activeCount: &activeCount,
+                run: run,
                 progressHandler: progressHandler
             )
         }
+        summary.skipped = skippedCount
 
-        if isPackCancelled || Task.isCancelled {
+        if isCancelled(run) {
             throw CancellationError()
         }
         return summary
     }
 
-    private func prepareForDownload(packURL: URL?) async {
+    // Starts a new run and returns it.
+    private func prepareForDownload(packURL: URL?) async -> Int {
+        currentRun += 1
+        let run = currentRun
         isPackCancelled = false
         activeTasks.removeAll()
-        summary = MTDownloadSummary()
 
         if let packURL = packURL {
             await MTOfflineStorage.cleanStaleTempFiles(for: packURL)
         } else {
             await MTOfflineStorage.cleanStaleTempFiles()
         }
+        return run
+    }
+
+    private func isCancelled(_ run: Int) -> Bool {
+        isPackCancelled || run != currentRun || Task.isCancelled
     }
 
     private func filterPendingTasks(_ tasks: [any MTDownloadTask]) -> (pending: [any MTDownloadTask], skipped: Int) {
@@ -133,10 +147,11 @@ internal actor MTOfflineDownloader {
     private func fillInitialTasks(
         _ iterator: inout IndexingIterator<[any MTDownloadTask]>,
         activeCount: inout Int,
+        run: Int,
         in group: inout ThrowingTaskGroup<(String, Error?), Error>
     ) {
         while activeCount < maxInFlight, let nextTask = iterator.next() {
-            guard !isPackCancelled else { break }
+            guard !isCancelled(run) else { break }
             activeCount += 1
             startChildTask(for: nextTask, in: &group)
         }
@@ -146,15 +161,23 @@ internal actor MTOfflineDownloader {
         _ group: inout ThrowingTaskGroup<(String, Error?), Error>,
         iterator: inout IndexingIterator<[any MTDownloadTask]>,
         activeCount: inout Int,
+        run: Int,
         progressHandler: (@Sendable (_ completed: Int, _ skipped: Int) -> Void)?
-    ) async throws {
+    ) async throws -> MTDownloadSummary {
+        var summary = MTDownloadSummary()
         while let result = try await group.next() {
-            activeTasks.removeValue(forKey: result.0)
             activeCount -= 1
 
-            try handleTaskResult(result, progressHandler: progressHandler)
+            // A newer run replaced this one: its tasks may share asset ids, so leave its state untouched.
+            guard run == currentRun else {
+                group.cancelAll()
+                continue
+            }
+            activeTasks.removeValue(forKey: result.0)
 
-            if isPackCancelled || Task.isCancelled {
+            try handleTaskResult(result, summary: &summary, progressHandler: progressHandler)
+
+            if isCancelled(run) {
                 group.cancelAll()
                 // We don't start new tasks if cancelled
             } else if let nextTask = iterator.next() {
@@ -162,10 +185,12 @@ internal actor MTOfflineDownloader {
                 startChildTask(for: nextTask, in: &group)
             }
         }
+        return summary
     }
 
     private func handleTaskResult(
         _ result: (String, Error?),
+        summary: inout MTDownloadSummary,
         progressHandler: (@Sendable (_ completed: Int, _ skipped: Int) -> Void)?
     ) throws {
         if let error = result.1 {

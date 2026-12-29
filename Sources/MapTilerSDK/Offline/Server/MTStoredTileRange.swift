@@ -43,19 +43,45 @@ internal struct MTStoredTileRange: Equatable {
         let zoomDirectories = subdirectories(of: sourceDirectory).compactMap { directory in
             Int(directory.lastPathComponent).map { ($0, directory) }
         }
-        guard let deepest = zoomDirectories.max(by: { $0.0 < $1.0 }),
-            let minZoom = zoomDirectories.map(\.0).min() else {
-            return nil
-        }
-        let maxZoom = deepest.0
 
-        // The deepest zoom gives the tightest bounds; shallower zooms cover the same area.
+        // Bounds combine all stored zooms. Empty (204) tiles are not stored, so the deepest zoom alone can
+        // miss parts of the region that shallower zooms cover, and the map would not request them at any zoom.
+        var minZoom = Int.max
+        var maxZoom = Int.min
+        var west = Double.infinity
+        var south = Double.infinity
+        var east = -Double.infinity
+        var north = -Double.infinity
+        var extensionCounts = [String: Int]()
+        for (zoom, zoomDirectory) in zoomDirectories {
+            guard let tiles = scanZoom(zoomDirectory, extensionCounts: &extensionCounts) else { continue }
+            minZoom = min(minZoom, zoom)
+            maxZoom = max(maxZoom, zoom)
+            west = min(west, tileEdgeLongitude(tiles.x.lowerBound, zoom: zoom))
+            south = min(south, tileEdgeLatitude(tiles.y.upperBound + 1, zoom: zoom))
+            east = max(east, tileEdgeLongitude(tiles.x.upperBound + 1, zoom: zoom))
+            north = max(north, tileEdgeLatitude(tiles.y.lowerBound, zoom: zoom))
+        }
+        guard minZoom != Int.max else { return nil }
+
+        return MTStoredTileRange(
+            minZoom: minZoom,
+            maxZoom: maxZoom,
+            bounds: [west, south, east, north],
+            extensionName: extensionCounts.max { $0.value < $1.value }?.key
+        )
+    }
+
+    // The x and y range of the tiles stored for one zoom, or nil if it has none.
+    private static func scanZoom(
+        _ zoomDirectory: URL,
+        extensionCounts: inout [String: Int]
+    ) -> (x: ClosedRange<Int>, y: ClosedRange<Int>)? {
         var minX = Int.max
         var maxX = Int.min
         var minY = Int.max
         var maxY = Int.min
-        var extensionCounts = [String: Int]()
-        for xDirectory in subdirectories(of: deepest.1) {
+        for xDirectory in subdirectories(of: zoomDirectory) {
             guard let x = Int(xDirectory.lastPathComponent) else { continue }
             let tiles = (try? FileManager.default.contentsOfDirectory(atPath: xDirectory.path)) ?? []
             for tile in tiles {
@@ -68,18 +94,7 @@ internal struct MTStoredTileRange: Equatable {
             }
         }
         guard minX != Int.max else { return nil }
-
-        return MTStoredTileRange(
-            minZoom: minZoom,
-            maxZoom: maxZoom,
-            bounds: [
-                tileEdgeLongitude(minX, zoom: maxZoom),
-                tileEdgeLatitude(maxY + 1, zoom: maxZoom),
-                tileEdgeLongitude(maxX + 1, zoom: maxZoom),
-                tileEdgeLatitude(minY, zoom: maxZoom)
-            ],
-            extensionName: extensionCounts.max { $0.value < $1.value }?.key
-        )
+        return (minX...maxX, minY...maxY)
     }
 
     private static func subdirectories(of directory: URL) -> [URL] {

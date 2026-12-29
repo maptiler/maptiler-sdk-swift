@@ -376,7 +376,8 @@ extension MTOfflinePack {
                 }
 
                 // The outcome comes from the summary: progress updates may still be in flight.
-                if !Task.isCancelled && state != .paused && state != .canceled {
+                // A run that a pause and resume replaced leaves the state to the newer run.
+                if run == downloadRun && !Task.isCancelled && state != .paused && state != .canceled {
                     let isComplete = summary.failed == 0 && summary.processed == tasks.count
                     progress.downloadedResources = isComplete
                         ? progress.totalResources
@@ -389,12 +390,14 @@ extension MTOfflinePack {
                     await syncMetadataToDisk()
                 }
             } catch is CancellationError {
-                if state != .paused {
+                if run == downloadRun && state != .paused {
                     state = .canceled
                 }
                 throw CancellationError()
             } catch {
-                state = .failed
+                if run == downloadRun && state == .downloading {
+                    state = .failed
+                }
                 throw error
             }
         }

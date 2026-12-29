@@ -23,9 +23,10 @@ internal final class MTOfflineHTTPServer: @unchecked Sendable {
 
     private var _isRunning = false
 
-    // A random secret that prefixes every served path. It changes on each start, so other apps and web pages
-    // on the device cannot read pack files from the loopback server without knowing the current URLs.
-    private var _token = MTOfflineHTTPServer.makeToken()
+    // A random secret that prefixes every served path, so other apps and web pages on the device cannot read
+    // pack files from the loopback server without knowing the URLs. It stays the same for the app launch:
+    // maps already showing a pack keep loading tiles after the server restarts.
+    private let token = MTOfflineHTTPServer.makeToken()
     public var isRunning: Bool {
         lock.lock(); defer { lock.unlock() }
         return _isRunning
@@ -103,8 +104,6 @@ internal final class MTOfflineHTTPServer: @unchecked Sendable {
         if checkIsRunning() != nil {
             return
         }
-
-        rotateToken()
 
         let requestedPort = NWEndpoint.Port(rawValue: port) ?? .any
         let actualPort: NWEndpoint.Port
@@ -252,23 +251,14 @@ extension MTOfflineHTTPServer {
     internal func baseURLString() -> String {
         lock.lock(); defer { lock.unlock() }
         guard let port = _port else { return "" }
-        return "http://127.0.0.1:\(port.rawValue)/\(_token)"
+        return "http://127.0.0.1:\(port.rawValue)/\(token)"
     }
 
     // Strips the secret prefix from a request target. Returns nil if the prefix is missing or wrong.
     private func routedPath(_ target: String) -> String? {
-        lock.lock()
-        let prefix = "/\(_token)"
-        lock.unlock()
-
+        let prefix = "/\(token)"
         guard target.hasPrefix(prefix + "/") else { return nil }
         return String(target.dropFirst(prefix.count))
-    }
-
-    private func rotateToken() {
-        lock.lock()
-        defer { lock.unlock() }
-        _token = Self.makeToken()
     }
 
     private static func makeToken() -> String {

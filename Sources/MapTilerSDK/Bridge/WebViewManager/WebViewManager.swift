@@ -68,13 +68,16 @@ package final class WebViewManager: NSObject {
     }
 
     // With a debug log level, the map page can be inspected in Safari (Develop menu) to see its JS console.
+    // Only in debug builds: the inspector shows the API key, so release builds must never allow it.
     private func enableWebInspectorIfDebugging() {
+        #if DEBUG
         guard #available(iOS 16.4, *) else { return }
 
         Task { [weak self] in
             guard case .debug = await MTConfig.shared.logLevel else { return }
             self?.webView?.isInspectable = true
         }
+        #endif
     }
 
     private func makeUserContentController() -> WKUserContentController {

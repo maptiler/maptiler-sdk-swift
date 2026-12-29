@@ -9,6 +9,7 @@
 
 package struct EnableMercatorProjection: MTCommand {
     package func toJS() -> JSString {
-        return "\(MTBridge.mapObject).setProjection('mercator');"
+        // Persisted, so the JS SDK keeps the projection when the style changes.
+        return "\(MTBridge.mapObject).setProjection('mercator', { persist: true });"
     }
 }

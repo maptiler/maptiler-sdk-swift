@@ -30,11 +30,11 @@ struct MTOfflineEstimatorFixtureTests {
 
         // The manifest must contain exactly the estimated resources, without duplicates.
         let plan = try MTOfflineResourcePlan(definition: region, metadata: metadata)
-        let tiles = plan.tileResources()
+        let tiles = plan.tileResources(apiKey: nil)
         #expect(tiles.count == stats.tileCount)
         #expect(Set(tiles.map(\.destinationPath)).count == tiles.count)
-        #expect(plan.glyphResources().count == stats.glyphCount)
-        #expect(plan.spriteResources().count == stats.spriteCount)
+        #expect(plan.glyphResources(apiKey: nil).count == stats.glyphCount)
+        #expect(plan.spriteResources(apiKey: nil).count == stats.spriteCount)
     }
 
     // Counts computed with the set-based tile helpers, following the planner's original resource rules.

@@ -9,6 +9,7 @@
 
 package struct EnableGlobeProjection: MTCommand {
     package func toJS() -> JSString {
-        return "\(MTBridge.mapObject).setProjection('globe');"
+        // Persisted, so the JS SDK keeps the projection when the style changes.
+        return "\(MTBridge.mapObject).setProjection('globe', { persist: true });"
     }
 }

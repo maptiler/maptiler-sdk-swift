@@ -111,14 +111,17 @@ internal struct MTOfflineResourcePlan {
 
 // MARK: - Manifest resources
 
+// Manifests are stored on disk, so URLs are kept without the `MTConfig` key (`apiKey`); downloads add it back.
 extension MTOfflineResourcePlan {
-    func tileResources() -> [MTMapResource] {
+    func tileResources(apiKey: String?) -> [MTMapResource] {
         var resources: [MTMapResource] = []
         resources.reserveCapacity(tileCount)
 
         for sourcePlan in sources {
-            // Manifests are stored on disk, so URLs are kept without credentials; downloads add them back.
-            let template = MTURLNormalizer.removingCredentials(from: sourcePlan.source.tileURLTemplate)
+            let template = MTURLNormalizer.removingCredentials(
+                from: sourcePlan.source.tileURLTemplate,
+                apiKey: apiKey
+            )
             let ext = MTOfflineResourcePlan.tileExtension(for: sourcePlan.source)
             let isTMS = template.contains("{-y}")
 
@@ -142,8 +145,10 @@ extension MTOfflineResourcePlan {
         return resources
     }
 
-    func glyphResources() -> [MTMapResource] {
-        guard let template = metadata.glyphsTemplate.map(MTURLNormalizer.removingCredentials(from:)) else {
+    func glyphResources(apiKey: String?) -> [MTMapResource] {
+        guard let template = metadata.glyphsTemplate.map({
+            MTURLNormalizer.removingCredentials(from: $0, apiKey: apiKey)
+        }) else {
             return []
         }
 
@@ -167,10 +172,10 @@ extension MTOfflineResourcePlan {
         return resources
     }
 
-    func spriteResources() -> [MTMapResource] {
+    func spriteResources(apiKey: String?) -> [MTMapResource] {
         var resources: [MTMapResource] = []
         for sprite in metadata.sprites {
-            let spriteURL = MTURLNormalizer.removingCredentials(from: sprite.url)
+            let spriteURL = MTURLNormalizer.removingCredentials(from: sprite.url, apiKey: apiKey)
             for variant in ["", "@2x"] {
                 for format in [".json", ".png"] {
                     let destinationPath = sprite.id == "default"

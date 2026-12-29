@@ -71,11 +71,12 @@ struct MTOfflineTileFormatTests {
         )
         let plan = try MTOfflineResourcePlan(definition: region, metadata: metadata)
 
-        let tile = try #require(plan.tileResources().first)
+        let tile = try #require(plan.tileResources(apiKey: "K").first)
         #expect(tile.destinationPath == "tiles/satellite/0/0/0.jpg")
         #expect(tile.url.absoluteString == "https://api.maptiler.com/tiles/satellite-v2/0/0/0")
 
-        let resources = plan.tileResources() + plan.glyphResources() + plan.spriteResources()
+        let resources = plan.tileResources(apiKey: "K") + plan.glyphResources(apiKey: "K")
+            + plan.spriteResources(apiKey: "K")
         #expect(!resources.isEmpty)
         #expect(resources.allSatisfy { !$0.url.absoluteString.contains("key=") })
     }

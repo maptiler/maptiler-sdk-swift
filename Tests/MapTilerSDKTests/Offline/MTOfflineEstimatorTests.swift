@@ -279,7 +279,7 @@ struct MTOfflineGlyphRangesTests {
         #expect(definition.glyphRanges == .latinGreekCyrillic)
 
         let plan = try MTOfflineResourcePlan(definition: definition, metadata: metadata)
-        let glyphs = plan.glyphResources()
+        let glyphs = plan.glyphResources(apiKey: nil)
         #expect(glyphs.count == 2 * 11)
         #expect(plan.glyphCount == glyphs.count)
         #expect(glyphs.contains { $0.destinationPath == "glyphs/A/1024-1279.pbf" })
@@ -293,7 +293,7 @@ struct MTOfflineGlyphRangesTests {
         let custom = MTOfflineGlyphRanges.custom([0, 300, 0x4E00, 0x4E10, -5, 70_000])
         #expect(custom.rangeStarts == [0, 256, 0x4E00])
         let plan = try MTOfflineResourcePlan(definition: region(custom), metadata: metadata)
-        #expect(plan.glyphResources().map(\.destinationPath).contains("glyphs/B,C/19968-20223.pbf"))
+        #expect(plan.glyphResources(apiKey: nil).map(\.destinationPath).contains("glyphs/B,C/19968-20223.pbf"))
         #expect(plan.glyphCount == 6)
     }
 

@@ -128,9 +128,8 @@ open class MTCustomAnnotationView: UIView, @preconcurrency MTAnnotation {
     public func addTo(_ mapView: MTMapView, completionHandler: ((Result<Void, MTError>) -> Void)? = nil) {
         mapView.addContentDelegate(self)
 
-        mapView.project(coordinates: coordinates) { [weak self] result in
-            guard let self else { return }
-
+        // Captures self strongly: until it is added as a subview, nothing else may keep the annotation alive.
+        mapView.project(coordinates: coordinates) { result in
             switch result {
             case .success(let point):
                 self.center = CGPoint(x: point.latitude + self.offset.x, y: point.longitude + self.offset.y)
